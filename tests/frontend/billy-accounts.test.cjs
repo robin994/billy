@@ -15,7 +15,7 @@ function mount(language = 'en') {
   })
   dom.window.eval(script)
   const data = {
-    currency: 'EUR', accounts: [], default_account_id: null, internal_transfers: [],
+    currency: 'EUR', accounts: [], default_account_id: null, internal_transfers: [], recurring_transfers: [],
     payers: [{ id: 'owner', name: 'Owner' }, { id: 'partner', name: 'Partner' }],
     account_balances: {
       configured: false, accounts: [], as_of: '2026-10-18', total: null,
@@ -96,6 +96,19 @@ function mount(language = 'en') {
         Object.assign(target, msg)
       } else if (msg.type === 'bill_tracker/accounts/transfer/delete') {
         data.internal_transfers = data.internal_transfers.filter((row) => row.id !== msg.transfer_id)
+      } else if (msg.type === 'bill_tracker/accounts/recurring_transfer/add') {
+        data.recurring_transfers.push({ ...msg, id: `r${++index}`, next_due_date: msg.start_date })
+      } else if (msg.type === 'bill_tracker/accounts/recurring_transfer/update') {
+        Object.assign(data.recurring_transfers.find(row => row.id === msg.rule_id), msg)
+      } else if (msg.type === 'bill_tracker/accounts/recurring_transfer/delete') {
+        data.recurring_transfers = data.recurring_transfers.filter(row => row.id !== msg.rule_id)
+      } else if (msg.type === 'bill_tracker/accounts/recurring_transfer/process') {
+        const rule = data.recurring_transfers.find(row => row.id === msg.rule_id)
+        if (!msg.skip) data.internal_transfers.push({
+          id: `t${++index}`, from_account: rule.from_account, to_account: rule.to_account,
+          amount: rule.amount, transfer_date: msg.due_date,
+        })
+        rule.next_due_date = null
       }
       recalculate()
       return {}
@@ -123,6 +136,68 @@ async function createAccount(ctx, name, type = 'checking', amount = 100, makeDef
   await submit(ctx.dom, form)
   return ctx.data.accounts[ctx.data.accounts.length - 1]
 }
+
+test('issue #30: schedule, edit, record and delete recurring transfers without changing history', async t => {
+  const ctx = mount('it')
+  t.after(() => ctx.dom.window.close())
+  const source = await createAccount(ctx, 'Corrente', 'checking', 1000)
+  const destination = await createAccount(ctx, 'Risparmi', 'savings', 200)
+  const root = ctx.element.shadowRoot
+  root.querySelector('[data-add-rule]').click()
+  let form = root.querySelector('#accounts-modal form')
+  assert.match(form.textContent, /Programma giroconto/)
+  assert.equal(form.elements.transfer_date.hasAttribute('max'), false)
+  assert.deepEqual(Array.from(form.elements.interval_months.options).map(o => Number(o.value)), [1, 2, 3, 4, 6, 12])
+  form.elements.from_account.value = source.id
+  form.elements.to_account.value = destination.id
+  form.elements.amount.value = '100'
+  form.elements.transfer_date.value = '2026-01-16'
+  form.elements.interval_months.value = '3'
+  form.elements.auto_register.checked = true
+  const event = () => new ctx.dom.window.Event('submit', { bubbles: true, cancelable: true })
+  form.dispatchEvent(event())
+  form.dispatchEvent(event())
+  await new Promise(resolve => setTimeout(resolve, 20))
+  const add = ctx.calls.filter(row => row.type.endsWith('recurring_transfer/add'))
+  assert.equal(add.length, 1)
+  assert.equal(add[0].auto_register, true)
+  assert.equal(add[0].interval_months, 3)
+  assert.equal(add[0].start_date, '2026-01-16')
+  assert.equal(ctx.data.account_balances.total, 1200)
+  const rule = ctx.data.recurring_transfers[0]
+  root.querySelector('[data-edit-rule]').click()
+  form = root.querySelector('#accounts-modal form')
+  assert.equal(form.elements.auto_register.checked, true)
+  form.elements.auto_register.checked = false
+  await submit(ctx.dom, form)
+  assert.equal(ctx.data.recurring_transfers[0].auto_register, false)
+  root.querySelector('[data-record-rule]').click()
+  await new Promise(resolve => setTimeout(resolve, 20))
+  assert.equal(ctx.calls.at(-1).due_date, '2026-01-16')
+  assert.equal(ctx.data.internal_transfers.length, 1)
+  assert.equal(ctx.data.account_balances.total, 1200)
+  root.querySelector('[data-delete-rule]').click()
+  await new Promise(resolve => setTimeout(resolve, 20))
+  assert.equal(ctx.data.recurring_transfers.length, 0)
+  assert.equal(ctx.data.internal_transfers.length, 1)
+  assert.equal(ctx.calls.at(-1).rule_id, rule.id)
+})
+
+test('issue #30: schedule labels are translated and account IDs are accessible', async t => {
+  const ctx = mount('es')
+  t.after(() => ctx.dom.window.close())
+  const account = await createAccount(ctx, 'Banco')
+  await createAccount(ctx, 'Ahorros')
+  const root = ctx.element.shadowRoot
+  root.querySelector('[data-edit-account]').click()
+  assert.equal(root.querySelector('#accounts-modal input[readonly]').value, account.id)
+  root.querySelector('[data-close]').click()
+  for (const [language, label] of [['es','Programar transferencia'], ['fr','Programmer un virement'], ['de','Umbuchung planen'], ['pt','Agendar transferência']]) {
+    ctx.hass.language = language
+    ctx.element.data = ctx.data
+    assert.equal(root.querySelector('[data-add-rule]').textContent, label)
+  }
+})
 
 test('Accounts require a payer and the owner can be changed', async (t) => {
   const ctx = mount()

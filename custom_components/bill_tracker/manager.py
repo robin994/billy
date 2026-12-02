@@ -77,6 +77,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
         self.default_account_id: str | None = None
         self.accounts_config: dict[str, Any] = {}
         self.internal_transfers: list[dict[str, Any]] = []
+        self.recurring_transfers: list[dict[str, Any]] = []
         self.houses: list[dict[str, Any]] = []
         self.default_house_id: str | None = None
         self._logger = logging.getLogger(__name__)
@@ -130,6 +131,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             dict(x) if isinstance(x, dict) else x
             for x in data.get("internal_transfers", [])
         ]
+        self.recurring_transfers = list(data.get("recurring_transfers", []))
         self.houses = [dict(x) for x in data.get("houses", [])]
         self.default_house_id = str(data.get("default_house_id") or "") or None
 
@@ -146,6 +148,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
         changed |= self._migrate_recurring_occurrences()
         changed |= self._migrate_income()
         changed |= self._migrate_accounts()
+        changed |= self._sync_recurring_transfers()
         changed |= self._migrate_recurring_payments()
         changed |= self._sync_scheduled_autopay()
         changed |= self._sync_income_occurrences()
@@ -1824,6 +1827,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
                 "accounts": deepcopy(self.accounts),
                 "default_account_id": self.default_account_id,
                 "internal_transfers": deepcopy(self.internal_transfers),
+                "recurring_transfers": deepcopy(self.recurring_transfers),
             },
         }
         return json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
@@ -1856,6 +1860,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             "income_rules",
             "accounts",
             "internal_transfers",
+            "recurring_transfers",
         )
         for key in keys:
             if not isinstance(data.get(key, []), list):
@@ -1870,6 +1875,8 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             raise ValueError("Backup contains too many income records")
         if len(data.get("internal_transfers", [])) > 50_000:
             raise ValueError("Backup contains too many internal transfers")
+        if len(data.get("recurring_transfers", [])) > 10_000:
+            raise ValueError("Backup contains too many recurring transfers")
         if len(data.get("accounts", [])) > 200:
             raise ValueError("Backup contains too many accounts")
         if len(data.get("houses", [])) > 50:
@@ -1903,6 +1910,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             self._migrate_recurring_occurrences()
             self._migrate_income()
             self._migrate_accounts()
+            self._sync_recurring_transfers()
             self._migrate_recurring_payments()
             self._sync_income_occurrences()
             self._sync_recurring_occurrences()
@@ -1930,6 +1938,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             "incomes": len(self.incomes),
             "income_rules": len(self.income_rules),
             "internal_transfers": len(self.internal_transfers),
+            "recurring_transfers": len(self.recurring_transfers),
             "accounts": len(self.accounts),
         }
 
@@ -2373,6 +2382,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             "accounts": [dict(account) for account in self.accounts],
             "default_account_id": self.default_account_id,
             "internal_transfers": [dict(item) for item in self.internal_transfers],
+            "recurring_transfers": [self._public_transfer_rule(item) for item in self.recurring_transfers],
             "recurring_history": self.recurring_history_items(),
             "current_month_recurring": self.recurring_month_items(today.year, today.month),
             "balances": self.balances(),
@@ -4526,6 +4536,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
                 "accounts": self.accounts,
                 "default_account_id": self.default_account_id,
                 "internal_transfers": self.internal_transfers,
+                "recurring_transfers": self.recurring_transfers,
             }
         )
 

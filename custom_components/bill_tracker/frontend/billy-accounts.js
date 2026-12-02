@@ -30,6 +30,15 @@ const ACCOUNT_TEXT = {
     scopeHelp: 'Balances include confirmed income, paid bills, completed transfers and manual balance corrections. Manual corrections do not change the actual bills, income history or spending reports. Scheduled expenses, unpaid bills, forecasts and reimbursements are excluded. Unassigned older movements use the migration default account.',
     transfer: 'Internal transfer',
     addTransfer: 'Record a transfer',
+    addRecurringTransfer: 'Schedule a transfer', recurringTransfers: 'Recurring transfers',
+    accountId: 'Account ID (for automations)', destination: 'To account',
+    nextDue: 'Next due date', startDate: 'First transfer date', endDate: 'End date (optional)',
+    cadence: 'Frequency', everyMonths: 'Every {n} months', monthly: 'Monthly', yearly: 'Yearly',
+    autoRegister: 'Automatically record on the due date', active: 'Active', paused: 'Paused',
+    manual: 'Manual confirmation', automatic: 'Automatic', completed: 'Completed',
+    recordDue: 'Record', skipDue: 'Skip', confirmSkip: 'Skip this occurrence?',
+    confirmDeleteRule: 'Delete this schedule? Recorded transfers will remain.',
+    recurringTransferHelp: 'Only recorded transfers affect balances. Automatic schedules also record missed due dates after a restart.',
     direction: 'From account',
     to: 'To {name}',
     date: 'Transfer date',
@@ -97,6 +106,15 @@ const ACCOUNT_TEXT = {
     scopeHelp: 'Il saldo comprende entrate confermate, bollette pagate, giroconti completati e rettifiche manuali. Le rettifiche non modificano bollette, storico delle entrate o report delle spese. Ricorrenze previste, bollette non pagate, stime e rimborsi restano esclusi. I vecchi movimenti senza conto usano il predefinito della migrazione.',
     transfer: 'Giroconto',
     addTransfer: 'Registra giroconto',
+    addRecurringTransfer: 'Programma giroconto', recurringTransfers: 'Giroconti ricorrenti',
+    accountId: 'ID conto (per automazioni)', destination: 'Al conto',
+    nextDue: 'Prossima scadenza', startDate: 'Data primo giroconto', endDate: 'Data fine (facoltativa)',
+    cadence: 'Frequenza', everyMonths: 'Ogni {n} mesi', monthly: 'Mensile', yearly: 'Annuale',
+    autoRegister: 'Registra automaticamente alla scadenza', active: 'Attivo', paused: 'In pausa',
+    manual: 'Conferma manuale', automatic: 'Automatico', completed: 'Terminato',
+    recordDue: 'Registra', skipDue: 'Salta', confirmSkip: 'Saltare questa scadenza?',
+    confirmDeleteRule: 'Eliminare la programmazione? I giroconti registrati resteranno nello storico.',
+    recurringTransferHelp: 'Solo i giroconti registrati modificano i saldi. Le ricorrenze automatiche recuperano anche le scadenze perse dopo un riavvio.',
     direction: 'Dal conto',
     to: 'Verso {name}',
     date: 'Data giroconto',
@@ -188,6 +206,50 @@ Object.assign(ACCOUNT_OWNER_TEXT.pt, {
   noAccountExpenses: 'Nenhuma despesa paga registada para esta conta.',
   closeAccountExpenses: 'Fechar histórico de despesas',
   moreAccountExpenses: 'Mostrar mais despesas ({shown} de {total})',
+})
+Object.assign(ACCOUNT_OWNER_TEXT.es, {
+  addRecurringTransfer: 'Programar transferencia', recurringTransfers: 'Transferencias recurrentes',
+  accountId: 'ID de cuenta (para automatizaciones)', destination: 'Cuenta de destino',
+  nextDue: 'Próximo vencimiento', startDate: 'Fecha de la primera transferencia', endDate: 'Fecha final (opcional)',
+  cadence: 'Frecuencia', everyMonths: 'Cada {n} meses', monthly: 'Mensual', yearly: 'Anual',
+  autoRegister: 'Registrar automáticamente al vencimiento', active: 'Activa', paused: 'En pausa',
+  manual: 'Confirmación manual', automatic: 'Automática', completed: 'Finalizada',
+  recordDue: 'Registrar', skipDue: 'Omitir', confirmSkip: '¿Omitir este vencimiento?',
+  confirmDeleteRule: '¿Eliminar la programación? Las transferencias registradas se conservarán.',
+  recurringTransferHelp: 'Solo las transferencias registradas afectan a los saldos. Las programaciones automáticas recuperan los vencimientos pendientes tras un reinicio.',
+})
+Object.assign(ACCOUNT_OWNER_TEXT.fr, {
+  addRecurringTransfer: 'Programmer un virement', recurringTransfers: 'Virements récurrents',
+  accountId: 'Identifiant du compte (pour les automatisations)', destination: 'Compte destinataire',
+  nextDue: 'Prochaine échéance', startDate: 'Date du premier virement', endDate: 'Date de fin (facultative)',
+  cadence: 'Fréquence', everyMonths: 'Tous les {n} mois', monthly: 'Mensuel', yearly: 'Annuel',
+  autoRegister: 'Enregistrer automatiquement à échéance', active: 'Actif', paused: 'En pause',
+  manual: 'Confirmation manuelle', automatic: 'Automatique', completed: 'Terminé',
+  recordDue: 'Enregistrer', skipDue: 'Ignorer', confirmSkip: 'Ignorer cette échéance ?',
+  confirmDeleteRule: 'Supprimer cette programmation ? Les virements enregistrés seront conservés.',
+  recurringTransferHelp: 'Seuls les virements enregistrés affectent les soldes. Les programmations automatiques rattrapent les échéances manquées après un redémarrage.',
+})
+Object.assign(ACCOUNT_OWNER_TEXT.de, {
+  addRecurringTransfer: 'Umbuchung planen', recurringTransfers: 'Wiederkehrende Umbuchungen',
+  accountId: 'Konto-ID (für Automatisierungen)', destination: 'Zielkonto',
+  nextDue: 'Nächste Fälligkeit', startDate: 'Datum der ersten Umbuchung', endDate: 'Enddatum (optional)',
+  cadence: 'Intervall', everyMonths: 'Alle {n} Monate', monthly: 'Monatlich', yearly: 'Jährlich',
+  autoRegister: 'Am Fälligkeitstag automatisch buchen', active: 'Aktiv', paused: 'Pausiert',
+  manual: 'Manuelle Bestätigung', automatic: 'Automatisch', completed: 'Abgeschlossen',
+  recordDue: 'Buchen', skipDue: 'Überspringen', confirmSkip: 'Diese Fälligkeit überspringen?',
+  confirmDeleteRule: 'Terminplan löschen? Gebuchte Umbuchungen bleiben erhalten.',
+  recurringTransferHelp: 'Nur gebuchte Umbuchungen beeinflussen den Kontostand. Automatische Terminpläne holen verpasste Fälligkeiten nach einem Neustart nach.',
+})
+Object.assign(ACCOUNT_OWNER_TEXT.pt, {
+  addRecurringTransfer: 'Agendar transferência', recurringTransfers: 'Transferências recorrentes',
+  accountId: 'ID da conta (para automatizações)', destination: 'Conta de destino',
+  nextDue: 'Próximo vencimento', startDate: 'Data da primeira transferência', endDate: 'Data de fim (opcional)',
+  cadence: 'Frequência', everyMonths: 'A cada {n} meses', monthly: 'Mensal', yearly: 'Anual',
+  autoRegister: 'Registar automaticamente no vencimento', active: 'Ativa', paused: 'Em pausa',
+  manual: 'Confirmação manual', automatic: 'Automática', completed: 'Concluída',
+  recordDue: 'Registar', skipDue: 'Ignorar', confirmSkip: 'Ignorar este vencimento?',
+  confirmDeleteRule: 'Eliminar o agendamento? As transferências registadas serão mantidas.',
+  recurringTransferHelp: 'Apenas as transferências registadas afetam os saldos. Os agendamentos automáticos recuperam os vencimentos perdidos após um reinício.',
 })
 const e = (value) => String(value ?? '').replaceAll('&', '&amp;')
   .replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
@@ -361,6 +423,23 @@ class BillyAccounts extends HTMLElement {
       </div>
     </article>`
   }
+  _transferRuleRow(rule) {
+    const names = Object.fromEntries((this._data?.accounts || []).map(row => [row.id, row.name]))
+    const due = rule.active && rule.next_due_date && rule.next_due_date <= localToday()
+    const cadence = rule.interval_months === 1 ? this._t('monthly') : rule.interval_months === 12 ? this._t('yearly') : this._t('everyMonths', { n: rule.interval_months })
+    return `<article class="transfer-row">
+      <span class="transfer-icon"><ha-icon icon="mdi:calendar-sync"></ha-icon></span>
+      <div class="transfer-main"><strong>${e(names[rule.from_account] || rule.from_account)} → ${e(names[rule.to_account] || rule.to_account)}</strong>
+      <small>${e(cadence)} · ${e(this._t(rule.auto_register ? 'automatic' : 'manual'))} · ${e(this._t(!rule.active ? 'paused' : rule.next_due_date ? 'active' : 'completed'))}</small>
+      ${rule.next_due_date ? `<small>${e(this._t('nextDue'))}: ${e(rule.next_due_date)}</small>` : ''}
+      ${rule.note ? `<small>${e(rule.note)}</small>` : ''}</div>
+      <strong class="transfer-amount">${e(this._money(rule.amount))}</strong>
+      <div class="actions">
+        ${due ? `<button type="button" data-record-rule="${e(rule.id)}">${e(this._t('recordDue'))}</button><button type="button" data-skip-rule="${e(rule.id)}">${e(this._t('skipDue'))}</button>` : ''}
+        <button type="button" data-edit-rule="${e(rule.id)}">${e(this._t('edit'))}</button>
+        <button type="button" class="danger" data-delete-rule="${e(rule.id)}">${e(this._t('remove'))}</button>
+      </div></article>`
+  }
   _manualRow(movement) {
     const record = movement.record
     const incoming = Number(record.amount) > 0
@@ -459,6 +538,7 @@ class BillyAccounts extends HTMLElement {
           <div class="actions">
             ${manage ? `<button type="button" class="primary" data-add-account ${!(this._data.payers || []).length ? 'disabled' : ''}>${e(this._t('addAccount'))}</button>` : `<button type="button" data-manage-accounts>${e(this._t('manageAccounts'))}</button>`}
             ${transfers && rows.length >= 2 ? `<button type="button" class="primary" data-add-transfer>${e(this._t('addTransfer'))}</button>` : ''}
+            ${transfers && rows.length >= 2 ? `<button type="button" data-add-rule>${e(this._t('addRecurringTransfer'))}</button>` : ''}
           </div>
         </div>
         ${!(this._data.payers || []).length ? `<p class="hint">${e(this._t('noPayers'))}</p>` : ''}
@@ -512,6 +592,7 @@ class BillyAccounts extends HTMLElement {
             ${accountExpenses.length > visibleExpenses.length ? `<button type="button" data-more-account-expenses>${e(this._t('moreAccountExpenses', { shown: visibleExpenses.length, total: accountExpenses.length }))}</button>` : ''}
           </section>` : ''}
           ${transfers && rows.length < 2 ? `<p class="hint">${e(this._t('needsTwo'))}</p>` : ''}
+          ${transfers && (this._data.recurring_transfers || []).length ? `<section class="history"><h3>${e(this._t('recurringTransfers'))}</h3><p class="hint">${e(this._t('recurringTransferHelp'))}</p>${this._data.recurring_transfers.map(rule => this._transferRuleRow(rule)).join('')}</section>` : ''}
           ${transfers ? `<section class="history">
             <div class="history-head"><h3>${e(this._t('history'))}</h3>
               <span class="hint">${e(this._t('historyHelp'))}</span></div>
@@ -607,6 +688,17 @@ class BillyAccounts extends HTMLElement {
       })
     }
     this.shadowRoot.querySelector('[data-add-transfer]')?.addEventListener('click', () => this._openTransfer())
+    this.shadowRoot.querySelector('[data-add-rule]')?.addEventListener('click', () => this._openTransfer(null, true))
+    this.shadowRoot.querySelectorAll('[data-edit-rule]').forEach(button => button.addEventListener('click', () => this._openTransfer(button.dataset.editRule, true)))
+    this.shadowRoot.querySelectorAll('[data-delete-rule]').forEach(button => button.addEventListener('click', async () => {
+      if (window.confirm(this._t('confirmDeleteRule'))) await this._request({ type: 'bill_tracker/accounts/recurring_transfer/delete', rule_id: button.dataset.deleteRule })
+    }))
+    this.shadowRoot.querySelectorAll('[data-record-rule], [data-skip-rule]').forEach(button => button.addEventListener('click', async () => {
+      const skip = !!button.dataset.skipRule
+      if (skip && !window.confirm(this._t('confirmSkip'))) return
+      const rule = (this._data.recurring_transfers || []).find(item => item.id === (button.dataset.skipRule || button.dataset.recordRule))
+      if (rule) await this._request({ type: 'bill_tracker/accounts/recurring_transfer/process', rule_id: rule.id, due_date: rule.next_due_date, skip })
+    }))
     this.shadowRoot.querySelectorAll('[data-edit-transfer]').forEach((button) =>
       button.addEventListener('click', () => this._openTransfer(button.dataset.editTransfer)))
     this.shadowRoot.querySelectorAll('[data-delete-transfer]').forEach((button) =>
@@ -625,9 +717,20 @@ class BillyAccounts extends HTMLElement {
     const close = () => { modal.hidden = true }
     modal.querySelector('.backdrop').onclick = close
     modal.querySelector('[data-close]')?.addEventListener('click', close)
+    let saving = false
     modal.querySelector('form')?.addEventListener('submit', async (event) => {
       event.preventDefault()
-      if (await onSave(new FormData(event.currentTarget))) close()
+      if (saving) return
+      saving = true
+      const form = event.currentTarget
+      const submit = form.querySelector('[type="submit"]')
+      if (submit) submit.disabled = true
+      try {
+        if (await onSave(new FormData(form))) close()
+      } finally {
+        saving = false
+        if (submit) submit.disabled = false
+      }
     })
     return modal
   }
@@ -658,6 +761,7 @@ class BillyAccounts extends HTMLElement {
           <input name="opening_date" type="date" max="${localToday()}" required value="${e(row?.opening_date || localToday())}"></label>
         <label>${e(this._t('openingBalance'))}
           <input name="opening_balance" type="number" step="0.01" required value="${e(row?.opening_balance ?? 0)}"></label>
+        ${row ? `<label class="wide">${e(this._t('accountId'))}<input readonly value="${e(row.id)}"></label>` : ''}
         <label class="wide check"><input name="make_default" type="checkbox" ${!this._data?.accounts?.length || row?.id === this._data?.default_account_id ? 'checked' : ''}>
           ${e(this._t('defaultAccount'))}</label>
       </div>
@@ -711,10 +815,10 @@ class BillyAccounts extends HTMLElement {
     balanceInput.addEventListener('input', updatePreview)
     updatePreview()
   }
-  _openTransfer(id = null) {
+  _openTransfer(id = null, recurring = false) {
     const accounts = this._data?.accounts || []
     if (accounts.length < 2) return
-    const row = (this._data?.internal_transfers || []).find((item) => item.id === id)
+    const row = ((recurring ? this._data?.recurring_transfers : this._data?.internal_transfers) || []).find((item) => item.id === id)
     const initial = row?.from_account || this._data?.default_account_id || accounts[0].id
     const other = accounts.find((account) => account.id !== initial)?.id
     const destination = row?.to_account || other
@@ -722,28 +826,32 @@ class BillyAccounts extends HTMLElement {
       `<option value="${e(account.id)}" ${account.id === selected ? 'selected' : ''}>${e(account.name)}</option>`
     ).join('')
     const modal = this._modal(`<form>
-      <h2>${e(this._t('transfer'))}</h2>
-      <p class="hint">${e(this._t('transferHelp'))}</p>
+      <h2>${e(this._t(recurring ? 'addRecurringTransfer' : 'transfer'))}</h2>
+      <p class="hint">${e(this._t(recurring ? 'recurringTransferHelp' : 'transferHelp'))}</p>
       <div class="fields">
         <label>${e(this._t('direction'))}
           <select name="from_account" required>${options(initial)}</select>
         </label>
-        <label>${e(this._t('transfer'))}
+        <label>${e(this._t('destination'))}
           <select name="to_account" required>${options(destination)}</select></label>
         <label>${e(this._t('amount'))}<input name="amount" type="number" min="0.01" step="0.01" required value="${e(row?.amount ?? '')}"></label>
-        <label>${e(this._t('date'))}<input name="transfer_date" type="date" max="${localToday()}" required value="${e(row?.transfer_date || localToday())}"></label>
+        <label>${e(this._t(recurring ? 'startDate' : 'date'))}<input name="transfer_date" type="date" ${recurring ? '' : `max="${localToday()}"`} required value="${e(row?.start_date || row?.transfer_date || localToday())}"></label>
+        ${recurring ? `<label>${e(this._t('cadence'))}<select name="interval_months">${[1, 2, 3, 4, 6, 12].map(n => `<option value="${n}" ${n === (row?.interval_months || 1) ? 'selected' : ''}>${e(n === 1 ? this._t('monthly') : n === 12 ? this._t('yearly') : this._t('everyMonths', { n }))}</option>`).join('')}</select></label>
+        <label>${e(this._t('endDate'))}<input name="end_date" type="date" value="${e(row?.end_date || '')}"></label>
+        <label class="wide check"><input name="auto_register" type="checkbox" ${row?.auto_register ? 'checked' : ''}> ${e(this._t('autoRegister'))}</label>
+        <label class="wide check"><input name="active" type="checkbox" ${row?.active !== false ? 'checked' : ''}> ${e(this._t('active'))}</label>` : ''}
         <label class="wide">${e(this._t('note'))}<textarea name="note" rows="3" maxlength="500">${e(row?.note || '')}</textarea></label>
       </div>
       <div class="modal-actions"><button type="button" data-close>${e(this._t('cancel'))}</button>
         <button type="submit" class="primary">${e(this._t('save'))}</button></div>
     </form>`, async (data) => {
       return this._request({
-        type: row ? 'bill_tracker/accounts/transfer/update' : 'bill_tracker/accounts/transfer/add',
-        ...(row ? { transfer_id: row.id } : {}),
+        type: `bill_tracker/accounts/${recurring ? 'recurring_transfer' : 'transfer'}/${row ? 'update' : 'add'}`,
+        ...(row ? { [recurring ? 'rule_id' : 'transfer_id']: row.id } : {}),
         from_account: String(data.get('from_account') || ''),
         to_account: String(data.get('to_account') || ''),
         amount: Number(data.get('amount')),
-        transfer_date: String(data.get('transfer_date') || ''),
+        ...(recurring ? { start_date: String(data.get('transfer_date') || ''), interval_months: Number(data.get('interval_months')), end_date: String(data.get('end_date') || ''), auto_register: data.has('auto_register'), active: data.has('active') } : { transfer_date: String(data.get('transfer_date') || '') }),
         note: String(data.get('note') || ''),
       })
     })
@@ -794,6 +902,7 @@ class BillyAccounts extends HTMLElement {
       .fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:17px}
       .fields label{display:flex;flex-direction:column;gap:7px;font-size:12px;color:var(--secondary-text-color)}
       .fields input,.fields select,.fields textarea{font:inherit;color:var(--primary-text-color);background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:9px;padding:9px 11px;min-height:42px;width:100%;min-width:0}
+      .fields label.check{flex-direction:row;align-items:center}.fields input[type=checkbox]{width:18px;height:18px;min-height:0;flex-shrink:0}
       .fields .wide{grid-column:1/-1}.transfer-target{font-size:13px;padding:12px;border-radius:9px;background:var(--secondary-background-color);color:var(--primary-text-color)}
       .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
       .error{border-radius:9px;border:1px solid var(--error-color,#d32f2f);padding:13px;color:var(--error-color,#d32f2f)}

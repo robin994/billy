@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.21.0
+
+Released: 2026-12-02.
+
+- Issue [#30](https://github.com/robin994/billy/issues/30): schedule recurring
+  transfers between accounts with monthly, multi-month and annual cadences,
+  optional end dates, automatic registration or manual confirmation.
+- Catch up missed automatic transfers at startup without duplicating posted
+  movements. Preserve rule progress and account history in JSON backups.
+- Add the `bill_tracker.create_transfer` Home Assistant action and expose
+  account IDs in Settings for custom automations.
+- Translate the new controls into all six supported languages; add backend
+  and frontend regression tests.
+
 ## 0.20.0
 
 Released: 2026-11-27.

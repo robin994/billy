@@ -178,6 +178,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         ws_internal_transfer_add,
         ws_internal_transfer_update,
         ws_internal_transfer_delete,
+        ws_transfer_rule_add,
+        ws_transfer_rule_update,
+        ws_transfer_rule_delete,
+        ws_transfer_rule_process,
         ws_recurring_add,
         ws_recurring_update,
         ws_recurring_set_active,
@@ -203,6 +207,28 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         ws_update_install,
     ):
         websocket_api.async_register_command(hass, command)
+
+    async def create_transfer(call):
+        from homeassistant.exceptions import HomeAssistantError
+
+        try:
+            manager = _manager(hass)
+            await manager.async_add_internal_transfer(
+                from_account=call.data["from_account"], to_account=call.data["to_account"],
+                amount=call.data["amount"],
+                transfer_date=call.data.get("transfer_date") or manager._transfer_today().isoformat(),
+                note=call.data.get("note", ""),
+            )
+        except (ValueError, RuntimeError) as err:
+            raise HomeAssistantError(str(err)) from err
+
+    hass.services.async_register(DOMAIN, "create_transfer", create_transfer, schema=vol.Schema({
+        vol.Required("from_account"): str,
+        vol.Required("to_account"): str,
+        vol.Required("amount"): vol.Coerce(float),
+        vol.Optional("transfer_date"): str,
+        vol.Optional("note", default=""): str,
+    }))
 
     await hass.http.async_register_static_paths(
         [
@@ -257,7 +283,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         recurring_changed = await manager.async_sync_recurring_occurrences()
         income_changed = await manager.async_sync_income_occurrences()
         placeholders_changed = await manager.async_sync_bill_placeholders()
-        if not scheduled_changed and not recurring_changed and not income_changed and not placeholders_changed:
+        transfers_changed = await manager.async_sync_recurring_transfers()
+        if not scheduled_changed and not recurring_changed and not income_changed and not placeholders_changed and not transfers_changed:
             hass.bus.async_fire(EVENT_UPDATED)
 
     entry.async_on_unload(
@@ -984,6 +1011,62 @@ async def ws_internal_transfer_delete(hass, connection, msg):
     connection.send_result(msg["id"], {
         "deleted": await _manager(hass).async_delete_internal_transfer(msg["transfer_id"]),
     })
+
+
+_TRANSFER_RULE_SCHEMA = {
+    vol.Required("from_account"): str,
+    vol.Required("to_account"): str,
+    vol.Required("amount"): vol.Coerce(float),
+    vol.Required("start_date"): str,
+    vol.Required("interval_months"): vol.In(RECURRING_INTERVALS),
+    vol.Optional("end_date", default=""): str,
+    vol.Optional("note", default=""): str,
+    vol.Optional("active", default=True): bool,
+    vol.Optional("auto_register", default=False): bool,
+}
+
+
+def _transfer_rule_kwargs(msg):
+    return {key: value for key, value in msg.items() if key not in ("id", "type", "rule_id")}
+
+
+@websocket_api.websocket_command({vol.Required("type"): "bill_tracker/accounts/recurring_transfer/add", **_TRANSFER_RULE_SCHEMA})
+@websocket_api.async_response
+async def ws_transfer_rule_add(hass, connection, msg):
+    try:
+        result = await _manager(hass).async_add_transfer_rule(**_transfer_rule_kwargs(msg))
+    except (ValueError, RuntimeError) as err:
+        _ws_error(connection, msg, err, "invalid_transfer")
+        return
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "bill_tracker/accounts/recurring_transfer/update", vol.Required("rule_id"): str, **_TRANSFER_RULE_SCHEMA})
+@websocket_api.async_response
+async def ws_transfer_rule_update(hass, connection, msg):
+    try:
+        result = await _manager(hass).async_update_transfer_rule(msg["rule_id"], **_transfer_rule_kwargs(msg))
+    except (ValueError, RuntimeError) as err:
+        _ws_error(connection, msg, err, "invalid_transfer")
+        return
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "bill_tracker/accounts/recurring_transfer/delete", vol.Required("rule_id"): str})
+@websocket_api.async_response
+async def ws_transfer_rule_delete(hass, connection, msg):
+    connection.send_result(msg["id"], {"deleted": await _manager(hass).async_delete_transfer_rule(msg["rule_id"])})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "bill_tracker/accounts/recurring_transfer/process", vol.Required("rule_id"): str, vol.Required("due_date"): str, vol.Optional("skip", default=False): bool})
+@websocket_api.async_response
+async def ws_transfer_rule_process(hass, connection, msg):
+    try:
+        result = await _manager(hass).async_process_transfer_due(msg["rule_id"], msg["due_date"], skip=msg.get("skip", False))
+    except (ValueError, RuntimeError) as err:
+        _ws_error(connection, msg, err, "invalid_transfer")
+        return
+    connection.send_result(msg["id"], result)
 
 
 _RECURRING_COMMON = {

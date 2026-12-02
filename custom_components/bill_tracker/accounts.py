@@ -5,12 +5,16 @@ exact cents between two distinct accounts and never affect income or spending.
 """
 from __future__ import annotations
 
+from calendar import monthrange
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from uuid import uuid4
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 _MAX_AMOUNT = Decimal("1000000000")
 MAX_ACCOUNTS = 200
+TRANSFER_INTERVALS = (1, 2, 3, 4, 6, 12)
+MAX_TRANSFER_RULES = 10000
 
 
 def _cents(value, *, signed=False) -> int:
@@ -85,6 +89,15 @@ class AccountMixin:
 
     def account(self, account_id: str) -> dict | None:
         return next((row for row in self.accounts if row["id"] == account_id), None)
+
+    def _transfer_today(self):
+        timezone = getattr(getattr(getattr(self, "hass", None), "config", None), "time_zone", None)
+        if timezone:
+            try:
+                return datetime.now(ZoneInfo(timezone)).date()
+            except ZoneInfoNotFoundError:
+                pass
+        return date.today()
 
     def _validate_account_payer(self, payer_id: str) -> str:
         selected = str(payer_id or "").strip()
@@ -246,6 +259,7 @@ class AccountMixin:
         self.internal_transfers.sort(
             key=lambda row: (row["transfer_date"], row["created_at"]), reverse=True
         )
+        changed |= self._migrate_transfer_rules()
         changed |= self._assign_legacy_account_ids()
         return changed
 
@@ -301,6 +315,12 @@ class AccountMixin:
             if account_id in (row["from_account"], row["to_account"])
         ):
             raise ValueError("New opening date would exclude existing transfers")
+        if any(
+            row["start_date"] < changes["opening_date"]
+            for row in getattr(self, "recurring_transfers", [])
+            if account_id in (row["from_account"], row["to_account"])
+        ):
+            raise ValueError("New opening date would exclude a recurring transfer")
         if changes["opening_date"] > account["opening_date"]:
             if any(row["date"] < changes["opening_date"]
                    for row in account.get("balance_adjustments", [])):
@@ -373,6 +393,8 @@ class AccountMixin:
             return False
         if any(account_id in (row["from_account"], row["to_account"]) for row in self.internal_transfers):
             raise ValueError("Account has internal transfer history")
+        if any(account_id in (row["from_account"], row["to_account"]) for row in getattr(self, "recurring_transfers", [])):
+            raise ValueError("Account has recurring transfers")
         if account.get("balance_adjustments"):
             raise ValueError("Account has balance adjustment history")
         if any(str(row.get("account_id") or "") == account_id for row in (*self.expenses, *self.incomes, *self.income_rules)):
@@ -393,15 +415,151 @@ class AccountMixin:
             from_account=from_account, to_account=to_account,
             amount=amount, transfer_date=transfer_date, note=note,
         )
+        self._append_internal_transfer(record)
+        await self._save_and_notify()
+        return dict(record)
+
+    def _append_internal_transfer(self, record, *, today=None):
         self._validate_transfer_accounts(record)
-        if record["transfer_date"] > date.today().isoformat():
+        if record["transfer_date"] > (today or self._transfer_today()).isoformat():
             raise ValueError("Future transfers must be recorded when completed")
         record["id"] = uuid4().hex
         record["created_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
         self.internal_transfers.append(record)
         self.internal_transfers.sort(key=lambda row: (row["transfer_date"], row["created_at"]), reverse=True)
+
+    def _transfer_rule_payload(self, *, from_account, to_account, amount, start_date,
+                               interval_months, end_date=None, note="", active=True,
+                               auto_register=False):
+        row = _transfer(from_account=from_account, to_account=to_account,
+                        amount=amount, transfer_date=start_date, note=note)
+        self._validate_transfer_accounts(row)
+        if type(interval_months) is not int or interval_months not in TRANSFER_INTERVALS:
+            raise ValueError("Unsupported recurring transfer interval")
+        start = row.pop("transfer_date")
+        end = _date(end_date, required=False)
+        if end and end < start:
+            raise ValueError("End date must not precede start date")
+        if not isinstance(active, bool) or not isinstance(auto_register, bool):
+            raise ValueError("Invalid recurring transfer settings")
+        return dict(row, start_date=start, end_date=end, interval_months=interval_months,
+                    active=active, auto_register=auto_register)
+
+    def _migrate_transfer_rules(self):
+        raw_rules = getattr(self, "recurring_transfers", [])
+        if len(raw_rules) > MAX_TRANSFER_RULES:
+            raise ValueError("Too many recurring transfers")
+        normalized = []
+        seen = set()
+        for raw in raw_rules:
+            if not isinstance(raw, dict):
+                raise ValueError("Malformed recurring transfer")
+            row = self._transfer_rule_payload(
+                from_account=raw.get("from_account"), to_account=raw.get("to_account"),
+                amount=raw.get("amount"), start_date=raw.get("start_date"),
+                interval_months=raw.get("interval_months"), end_date=raw.get("end_date"),
+                note=raw.get("note", ""), active=raw.get("active", True),
+                auto_register=raw.get("auto_register", False),
+            )
+            identifier = str(raw.get("id") or "")
+            if not identifier or identifier in seen:
+                raise ValueError("Invalid or duplicate recurring transfer ID")
+            seen.add(identifier)
+            row.update(id=identifier, last_processed_date=_date(raw.get("last_processed_date"), required=False))
+            if row["last_processed_date"] and row["last_processed_date"] > self._transfer_today().isoformat():
+                raise ValueError("Recurring transfer progress cannot be in the future")
+            normalized.append(row)
+        self.recurring_transfers = normalized
+        return normalized != raw_rules
+
+    @staticmethod
+    def _next_transfer_due(rule):
+        anchor = date.fromisoformat(rule["start_date"])
+        last = date.fromisoformat(rule["last_processed_date"]) if rule["last_processed_date"] else None
+        interval = rule["interval_months"]
+        months = 0
+        if last and last >= anchor:
+            distance = (last.year - anchor.year) * 12 + last.month - anchor.month
+            months = (distance // interval) * interval
+        while True:
+            year, month = divmod(anchor.year * 12 + anchor.month - 1 + months, 12)
+            if year > 2200:
+                return None
+            due = date(year, month + 1, min(anchor.day, monthrange(year, month + 1)[1]))
+            if not last or due > last:
+                break
+            months += interval
+        value = due.isoformat()
+        return None if rule["end_date"] and value > rule["end_date"] else value
+
+    def _public_transfer_rule(self, rule):
+        return dict(rule, next_due_date=self._next_transfer_due(rule))
+
+    def _transfer_rule(self, rule_id):
+        return next((row for row in self.recurring_transfers if row["id"] == rule_id), None)
+
+    def _process_transfer_due(self, rule, due_date, *, today, skip=False):
+        # The persisted cursor is independent of the posted ledger: deleting a
+        # completed movement must never cause it to be automatically recreated.
+        if not rule["active"] or due_date != self._next_transfer_due(rule) or due_date > today.isoformat():
+            raise ValueError("Recurring transfer occurrence is not due or already processed")
+        if not skip:
+            record = _transfer(from_account=rule["from_account"], to_account=rule["to_account"],
+                               amount=rule["amount"], transfer_date=due_date, note=rule["note"])
+            self._append_internal_transfer(record, today=today)
+        rule["last_processed_date"] = due_date
+
+    def _sync_recurring_transfers(self, today=None):
+        today = today or self._transfer_today()
+        changed = False
+        for rule in self.recurring_transfers:
+            if not rule["active"] or not rule["auto_register"]:
+                continue
+            while (due := self._next_transfer_due(rule)) and due <= today.isoformat():
+                self._process_transfer_due(rule, due, today=today)
+                changed = True
+        return changed
+
+    async def async_sync_recurring_transfers(self, today=None):
+        changed = self._sync_recurring_transfers(today)
+        if changed:
+            await self._save_and_notify()
+        return changed
+
+    async def async_add_transfer_rule(self, **kwargs):
+        if len(self.recurring_transfers) >= MAX_TRANSFER_RULES:
+            raise ValueError("Too many recurring transfers")
+        rule = self._transfer_rule_payload(**kwargs)
+        rule.update(id=uuid4().hex, last_processed_date=None)
+        self.recurring_transfers.append(rule)
+        self._sync_recurring_transfers()
         await self._save_and_notify()
-        return dict(record)
+        return self._public_transfer_rule(rule)
+
+    async def async_update_transfer_rule(self, rule_id, **kwargs):
+        rule = self._transfer_rule(rule_id)
+        if rule is None:
+            raise ValueError("Recurring transfer not found")
+        rule.update(self._transfer_rule_payload(**kwargs))
+        self._sync_recurring_transfers()
+        await self._save_and_notify()
+        return self._public_transfer_rule(rule)
+
+    async def async_process_transfer_due(self, rule_id, due_date, *, skip=False):
+        rule = self._transfer_rule(rule_id)
+        if rule is None:
+            raise ValueError("Recurring transfer not found")
+        self._process_transfer_due(rule, _date(due_date), today=self._transfer_today(), skip=skip)
+        await self._save_and_notify()
+        return self._public_transfer_rule(rule)
+
+    async def async_delete_transfer_rule(self, rule_id):
+        rule = self._transfer_rule(rule_id)
+        if rule is None:
+            return False
+        self.recurring_transfers.remove(rule)
+        await self._save_and_notify()
+        return True
 
     async def async_update_internal_transfer(
         self, transfer_id: str, *, from_account: str, to_account: str, amount: float,
@@ -415,7 +573,7 @@ class AccountMixin:
             amount=amount, transfer_date=transfer_date, note=note,
         )
         self._validate_transfer_accounts(updated)
-        if updated["transfer_date"] > date.today().isoformat():
+        if updated["transfer_date"] > self._transfer_today().isoformat():
             raise ValueError("Future transfers must be recorded when completed")
         current.update(updated)
         self.internal_transfers.sort(key=lambda row: (row["transfer_date"], row["created_at"]), reverse=True)
@@ -448,7 +606,7 @@ class AccountMixin:
             return None
 
     def account_balances(self, as_of: date | None = None) -> dict:
-        as_of = as_of or date.today()
+        as_of = as_of or self._transfer_today()
         result = {
             "configured": bool(self.accounts),
             "default_account_id": self.default_account_id,

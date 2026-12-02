@@ -38,6 +38,7 @@ def test_midnight_sync_imports_and_fires_updated_event_when_unchanged():
         async_sync_recurring_occurrences=unchanged,
         async_sync_income_occurrences=unchanged,
         async_sync_bill_placeholders=unchanged,
+        async_sync_recurring_transfers=unchanged,
     )
     hass = SimpleNamespace(bus=SimpleNamespace(async_fire=fired.append))
     scope = {"manager": manager, "hass": hass, "EVENT_UPDATED": "bill_tracker_updated"}

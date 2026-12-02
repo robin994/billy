@@ -154,6 +154,48 @@ of EUR 500, confirming an income of EUR 2,000, paying an EUR 80 bill, and moving
 EUR 250 to Savings produces Checking EUR 2,670, Savings EUR 750, and combined
 EUR 3,420. Without the transfer, the combined balance would still be EUR 3,420.
 
+### Recurring transfers and Home Assistant automations
+
+On the **Accounts** page, choose **Schedule a transfer**, select the source
+and destination accounts, amount, first date, frequency (1, 2, 3, 4, 6 or
+12 months), and optionally an end date. Choose automatic registration to
+record the movement on each due date; otherwise use **Record** or **Skip**
+when the next occurrence is due. Month-end dates use the last valid day of
+shorter months without changing the original day for later months.
+
+Automatic rules catch up on unprocessed dates at startup and when resumed.
+Choose the first date carefully: a past date can post past transfers
+immediately. A paused rule does not post while paused. Editing or deleting
+a schedule does not edit its recorded movements, and deleting a recorded
+transfer does not recreate it on the next restart. Only posted transfers
+affect balances. Billy never executes real bank transactions.
+
+For custom Home Assistant automations, the `bill_tracker.create_transfer`
+action records a completed transfer. Copy account IDs from **Settings →
+Accounts → Edit account**. Example:
+
+```yaml
+alias: Monthly savings
+triggers:
+  - trigger: time
+    at: "09:00:00"
+conditions:
+  - condition: template
+    value_template: "{{ now().day == 16 }}"
+actions:
+  - action: bill_tracker.create_transfer
+    data:
+      from_account: YOUR_CHECKING_ACCOUNT_ID
+      to_account: YOUR_SAVINGS_ACCOUNT_ID
+      amount: 100
+      note: Monthly savings
+mode: single
+```
+
+The optional `transfer_date` field defaults to today in Home Assistant's
+configured timezone. Do not schedule both this automation and an automatic
+Billy rule for the same transfer: every service call records a new movement.
+
 **Deliberate accuracy constraints:**
 
 - Planned income, unpaid bills and unpaid placeholder bills are not posted.
@@ -175,7 +217,7 @@ EUR 3,420. Without the transfer, the combined balance would still be EUR 3,420.
   conversion or live investment valuation is performed.
 
 The `accounts` list, `default_account_id`, per-transaction `account_id`,
-and `internal_transfers` list are saved in Billy's existing Home Assistant
+and `internal_transfers` and `recurring_transfers` lists are saved in Billy's existing Home Assistant
 Store and included in JSON backups. Older backups without these keys remain
 supported. Unreleased two-account `accounts_config` records and historical
 `checking`/`savings` transfers are migrated without changing their IDs.

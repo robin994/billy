@@ -1,0 +1,32 @@
+create_transfer:
+  name: Create transfer
+  description: Record a completed internal transfer between two Billy accounts.
+  fields:
+    from_account:
+      name: Source account ID
+      required: true
+      selector:
+        text:
+    to_account:
+      name: Destination account ID
+      required: true
+      selector:
+        text:
+    amount:
+      name: Amount
+      required: true
+      selector:
+        number:
+          min: 0.01
+          max: 1000000000
+          step: 0.01
+          mode: box
+    transfer_date:
+      name: Transfer date
+      description: Defaults to today when omitted.
+      selector:
+        date:
+    note:
+      name: Note
+      selector:
+        text:
