@@ -343,9 +343,9 @@ When a new parser version is published, its feedback starts from zero. Votes for
 
 ## Lovelace dashboard widgets
 
-Billy ships seven supported dashboard widgets alongside the `/billy` sidebar application. They share the Billy WebSocket backend rather than duplicating business logic.
+Billy ships eight supported dashboard widgets alongside the `/billy` sidebar application. They share the Billy WebSocket backend rather than duplicating business logic.
 
-The widget pack is registered automatically via `/bill_tracker/billy-lovelace.js?v=0.17.0-r1`. No manual resource URLs are required for a storage-mode installation. Existing legacy cards remain compatible via the separately registered `/bill_tracker/bill-tracker-card.js?v=0.17.0-r1` host until Billy 1.0.0.
+The widget pack is registered automatically via `/bill_tracker/billy-lovelace.js?v=0.22.0-r1`. No manual resource URLs are required for a storage-mode installation. Existing legacy cards remain compatible via the separately registered `/bill_tracker/bill-tracker-card.js?v=0.22.0-r1` host until Billy 1.0.0.
 
 Available cards:
 
@@ -357,6 +357,7 @@ Available cards:
 | Upcoming      | `custom:billy-upcoming-card`      | Upcoming unpaid bills, forecasts and recurring charges                                         |
 | Recurring     | `custom:billy-recurring-card`     | Active subscriptions, mortgages, installments and next due dates                               |
 | Balances      | `custom:billy-balances-card`      | User-to-user reimbursements and PayPal quick-pay links                                         |
+| Cash balance  | `custom:billy-cashflow-card`      | Projected month-end balances per account and household total                                   |
 | Parser status | `custom:billy-parser-status-card` | Installed parsers, Experimental parsers, updates and errors                                    |
 
 All cards are registered in `window.customCards`, so they are available from the Home Assistant Lovelace card picker as well as through YAML configuration.
@@ -432,6 +433,24 @@ title: Reimbursements
 limit: 6
 show_paypal: true
 ```
+
+### Cash balance projection
+
+```yaml
+type: custom:billy-cashflow-card
+title: Cash balance projection
+months: 12
+accounts: all
+show_total: true
+threshold: 500
+rows: 5
+```
+
+`months` is 1–24, including the current month as the first point. `accounts` accepts `all` or a list of account IDs (available in the account sensor attributes). `show_total` displays the household total independently of the selected accounts. `threshold` is an optional horizontal balance reference, and `rows` uses the normal Sections dashboard sizing.
+
+The Overview displays the same household-wide projection even when filtering bills by house. It starts from the actual current ledger and includes unpaid real bills (overdue bills in the current month), estimated future bills, outstanding recurring payments, expected income and pending recurring transfers. Provisional bills do not contribute to estimates. Unassigned movements and estimated bills use the default account. In the recurring expense editor you can select a specific debit account for its forecasts and future automatic payments; existing paid installments retain their original accounts. Past unreceived income and past recurring expenses are not assumed to be collected or paid; pending transfer occurrences are carried into the current month. The forecast is an estimate, not a bank balance or an intra-month minimum.
+
+Home Assistant exposes `sensor.billy_liquidity_total` and one monetary sensor per account. The state is the current balance, and the attributes include `projection` (12 monthly points with `month`, `balance`, `income`, `expenses`, `transfers_net`), `min_projected_balance`, and `min_projected_month`. Account sensors also expose `account_id`. The large projection attribute is excluded from Recorder; minimum attributes remain available for automations. With no accounts configured, the total sensor is unavailable.
 
 ### Parser status
 

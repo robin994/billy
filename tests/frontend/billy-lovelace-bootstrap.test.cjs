@@ -10,7 +10,7 @@ function read(filename) {
   return fs.readFileSync(path.join(frontend, filename), 'utf8')
 }
 
-test('the standalone Lovelace entrypoint registers seven widgets and hides only the legacy picker entry', (t) => {
+test('the standalone Lovelace entrypoint registers eight widgets and hides only the legacy picker entry', (t) => {
   const dom = new JSDOM('<!doctype html><body></body>', {
     runScripts: 'outside-only',
     url: 'https://ha.example/lovelace/test',
@@ -33,7 +33,7 @@ test('the standalone Lovelace entrypoint registers seven widgets and hides only 
     { type: 'other-integration-card', name: 'Unrelated' },
   ]
   const picker = dom.window.customCards
-  dom.window.eval(extraI18n + '\n' + widgets + '\n' + entrypoint)
+  dom.window.eval(extraI18n + '\n' + read('billy-cashflow.js').replace(/^export /gm, '') + '\n' + widgets + '\n' + entrypoint)
 
   for (const type of [
     'billy-summary-card',
@@ -42,6 +42,7 @@ test('the standalone Lovelace entrypoint registers seven widgets and hides only 
     'billy-upcoming-card',
     'billy-recurring-card',
     'billy-balances-card',
+    'billy-cashflow-card',
     'billy-parser-status-card',
   ]) {
     assert.ok(dom.window.customElements.get(type), type)
@@ -64,7 +65,7 @@ test('the standalone Lovelace entrypoint registers seven widgets and hides only 
   })
   picker.push({ type: 'bill-tracker-card', name: 'Stale registration' })
   dom.window.dispatchEvent(new dom.window.Event('load'))
-  assert.equal(registered.size, 7)
+  assert.equal(registered.size, 8)
   assert.equal(picker.some((card) => card.type === 'bill-tracker-card'), false)
   assert.equal(picker.filter((card) => card.type === 'billy-summary-card').length, 1)
 })

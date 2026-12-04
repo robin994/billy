@@ -302,7 +302,7 @@ def test_sensor_exposes_local_month_list_count_and_total(manager):
     configure(manager, amount_mode="fixed", fixed_amount=42)
     manager._sync_bill_placeholders()
     tree = ast.parse((COMPONENT / "sensor.py").read_text())
-    cls = next(n for n in tree.body if isinstance(n, ast.ClassDef))
+    cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "BillTrackerSensor")
     method = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == "extra_state_attributes")
     method.decorator_list = []
     namespace = {}

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.22.0
+
+Released: 2026-12-04.
+
+- Issue [#31](https://github.com/robin994/billy/issues/31): forecast monthly
+  end-of-month balances for individual accounts and the household total,
+  including the current month, with a configurable 1-24 month horizon.
+- Include expected income, unpaid bills, recurring expenses and pending
+  recurring transfers without double-counting posted movements or provisional
+  bills. Allow recurring expenses to select a debit account.
+- Expose current balances and projected monthly movements through Home Assistant
+  liquidity sensors, with minimum projected balances and months for automations.
+  Exclude the full projection attribute from Recorder.
+- Add the `custom:billy-cashflow-card` Lovelace widget and the shared chart in
+  Overview, with account selection, thresholds and localized labels in all six
+  supported languages. Add backend and frontend regression coverage.
+
 ## 0.21.0
 
 Released: 2026-12-02.

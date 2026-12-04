@@ -13,7 +13,7 @@ function fixture(t) {
   })
   t.after(() => dom.window.close())
   dom.window.console.info = () => {}
-  dom.window.eval(read('billy-extra-i18n.js') + '\n' + read('billy-widgets.js'))
+  dom.window.eval(read('billy-extra-i18n.js') + '\n' + read('billy-cashflow.js') + '\n' + read('billy-widgets.js'))
   const widget = (tag, config = {}) => {
     const card = dom.window.document.createElement(tag)
     card.setConfig(config)
@@ -105,7 +105,7 @@ test('unrelated Home Assistant state changes do not remount any Lovelace widget'
   const f = fixture(t)
   for (const tag of [
     'billy-spending-card', 'billy-breakdown-card', 'billy-upcoming-card',
-    'billy-recurring-card', 'billy-balances-card', 'billy-parser-status-card',
+    'billy-recurring-card', 'billy-balances-card', 'billy-cashflow-card', 'billy-parser-status-card',
   ]) {
     const card = f.widget(tag)
     f.dom.window.document.body.append(card)
@@ -268,7 +268,7 @@ test('late subscription responses cannot leak handlers after a card is detached'
 test('all widgets default to auto-height grid rows with backwards-compatible 6-column width', t => {
   const f = fixture(t)
   for (const tag of ['billy-summary-card', 'billy-upcoming-card',
-    'billy-recurring-card', 'billy-balances-card', 'billy-parser-status-card']) {
+    'billy-recurring-card', 'billy-balances-card', 'billy-cashflow-card', 'billy-parser-status-card']) {
     const card = f.widget(tag)
     assert.deepEqual(JSON.parse(JSON.stringify(card.getGridOptions())),
       { columns: 6, min_columns: 3, rows: 'auto' }, tag)
@@ -277,6 +277,40 @@ test('all widgets default to auto-height grid rows with backwards-compatible 6-c
     assert.match(card.shadowRoot.querySelector('style').textContent,
       /\.card\{padding:16px;min-width:0;container-type:inline-size\}/)
   }
+})
+
+test('cashflow card respects horizon, account selection, negative balances and threshold', async t => {
+  const f = fixture(t)
+  const card = f.widget('billy-cashflow-card', {
+    title: 'Cash flow', months: 2, accounts: ['checking'], show_total: false, threshold: 0, rows: 4,
+  })
+  const projection = [100, -20, 50].map((balance, i) => ({
+    month: `2027-0${i + 1}`, balance, income: 200, expenses: 300, transfers_net: -20,
+  }))
+  let request
+  f.dom.window.document.body.append(card)
+  card.hass = {
+    connection: { subscribeEvents: async () => () => {} },
+    locale: { language: 'en' },
+    config: { currency: 'EUR' },
+    callWS: async msg => {
+      request = msg
+      return { liquidity: { configured: true, total: { projection }, accounts: [
+        { id: 'checking', name: 'Checking <safe>', projection },
+        { id: 'savings', name: 'Savings', projection },
+      ] } }
+    },
+  }
+  await settled()
+  assert.equal(request.forecast_months, 2)
+  assert.equal(card.shadowRoot.querySelectorAll('polyline').length, 1)
+  assert.equal(card.shadowRoot.querySelectorAll('circle').length, 2)
+  assert.ok(card.shadowRoot.querySelector('.liquidity-threshold-line'))
+  assert.match(card.shadowRoot.querySelector('.liquidity-series').textContent, /Checking <safe>/)
+  assert.match(card.shadowRoot.querySelector('.liquidity-series').textContent, /-.*20/)
+  assert.doesNotMatch(card.shadowRoot.querySelector('.liquidity-series-list').textContent, /Savings|Total/)
+  assert.match(card.shadowRoot.querySelector('circle title').textContent, /Income:.*Expenses:.*Net transfers:/)
+  assert.equal(card.getGridOptions().rows, 4)
 })
 
 test('upcoming can span the full Section and remains readable on narrow cards', t => {

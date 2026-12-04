@@ -1,6 +1,7 @@
-import { BILLY_PLACEHOLDER_TEXT } from './billy-extra-i18n.js?v=0.21.0-r1'
+import { BILLY_PLACEHOLDER_TEXT } from './billy-extra-i18n.js?v=0.22.0-r1'
+import { liquidityText, renderLiquidity } from './billy-cashflow.js?v=0.22.0-r1'
 
-const BILLY_WIDGETS_VERSION = '0.21.0'
+const BILLY_WIDGETS_VERSION = '0.22.0'
 
 const WIDGET_TEXT = {
   en: {
@@ -1218,6 +1219,25 @@ class BillyBalancesCard extends BillyWidgetBase {
   }
 }
 
+class BillyCashflowCard extends BillyWidgetBase {
+  static getStubConfig() {
+    return { title: '', months: 12, accounts: 'all', show_total: true }
+  }
+
+  setConfig(config) {
+    const months = Math.max(1, Math.min(24, Math.trunc(Number(config?.months) || 12)))
+    super.setConfig({ ...config, months, forecast_months: months })
+  }
+
+  _render() {
+    if (!this.shadowRoot) return
+    const [title, subtitle] = liquidityText(this.locale)
+    const body = renderLiquidity(this._data?.liquidity, this._config, this.locale, value => this.money(value))
+    this.shadowRoot.innerHTML = this._shell(this._config.title || title, subtitle, body)
+    this._bind()
+  }
+}
+
 class BillyParserStatusCard extends BillyWidgetBase {
   get needsParserData() {
     return true
@@ -1269,6 +1289,7 @@ const DEFINITIONS = [
   ['billy-upcoming-card', BillyUpcomingCard],
   ['billy-recurring-card', BillyRecurringCard],
   ['billy-balances-card', BillyBalancesCard],
+  ['billy-cashflow-card', BillyCashflowCard],
   ['billy-parser-status-card', BillyParserStatusCard],
 ]
 
@@ -1281,7 +1302,8 @@ function registerBillyWidgets() {
   const pickerLanguage = String(navigator.language || 'en')
     .toLowerCase()
     .split(/[-_]/)[0]
-  const pickerCards = CARD_META[pickerLanguage] || CARD_META.en
+  const [cashflowTitle, cashflowDescription] = liquidityText(pickerLanguage)
+  const pickerCards = [...(CARD_META[pickerLanguage] || CARD_META.en), ['billy-cashflow-card', `Billy - ${cashflowTitle}`, cashflowDescription]]
   for (const [type, name, description] of pickerCards) {
     if (window.customCards.some((card) => card.type === type)) continue
     window.customCards.push({

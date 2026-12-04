@@ -18,7 +18,7 @@ function fixture(t, language = 'en') {
   dom.window.confirm = () => true
   dom.window.console.info = () => {}
   const legacyTranslations = fs.readFileSync(path.join(frontend, 'bill-tracker-i18n.js'), 'utf8').replace(/^export /gm, '')
-  dom.window.eval(translations + '\n' + legacyTranslations + '\n' + withoutImports('billy-panel.js') + '\n' + withoutImports('billy-widgets.js') + '\n' + withoutImports('bill-tracker-card-impl.js'))
+  dom.window.eval(translations + '\n' + legacyTranslations + '\n' + fs.readFileSync(path.join(frontend, 'billy-cashflow.js'), 'utf8').replace(/^export /gm, '') + '\n' + withoutImports('billy-panel.js') + '\n' + withoutImports('billy-widgets.js') + '\n' + withoutImports('bill-tracker-card-impl.js'))
   const category = { id: 'power', name: 'Power', enabled: true, interval_months: 1, color: '#03a9f4', placeholder: { enabled: true, day: 1, amount_mode: 'last', fixed_amount: 0, start_month: '2026-10', due_day: null } }
   const expense = { id: 'provisional', category_id: 'power', category: 'Power', amount: 40, paid_year: 2026, paid_month: 10, year: 2026, month: 10, period_start_year: 2026, period_start_month: 10, period_end_year: 2026, period_end_month: 10, is_placeholder: true, paid: false, reimbursement_status: 'none', split: [] }
   const data = { categories: [category], active_categories: [category], expenses: [expense], payers: [], default_split: [], current_month_unpaid_bills: [expense] }
@@ -412,6 +412,18 @@ test('overview shows a provisional bill with no due date', t => {
   const dashboard = f.element('billy-dashboard')
   assert.match(dashboard._dueThisMonth(), /Power/)
   assert.match(dashboard._dueThisMonth(), /Provisional bill/)
+})
+
+test('overview uses the shared household liquidity chart', t => {
+  const f = fixture(t, 'it')
+  const projection = [{ month: '2026-10', balance: 100, income: 200, expenses: 300, transfers_net: 0 }]
+  f.data.liquidity = { configured: true, total: { projection }, accounts: [{ id: 'bank', name: 'Banca', projection }] }
+  const dashboard = f.element('billy-dashboard')
+  const chart = dashboard.shadowRoot.querySelector('.liquidity-chart')
+  assert.ok(chart)
+  assert.equal(chart.getAttribute('aria-label'), 'Proiezione liquidità')
+  assert.equal(chart.querySelectorAll('polyline').length, 2)
+  assert.match(dashboard.shadowRoot.querySelector('.liquidity-series-list').textContent, /Totale.*Banca/)
 })
 
 test('Upcoming month filter includes overdue, undated and zero entries without collapsing equal invoices', t => {

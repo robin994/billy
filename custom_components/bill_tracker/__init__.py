@@ -54,6 +54,7 @@ BILLY_REIMBURSEMENT_HISTORY_PATH = FRONTEND_DIR / "billy-reimbursement-history.j
 BILLY_PANEL_PATH = FRONTEND_DIR / "billy-panel.js"
 EXTRA_I18N_PATH = FRONTEND_DIR / "billy-extra-i18n.js"
 BILLY_WIDGETS_PATH = FRONTEND_DIR / "billy-widgets.js"
+BILLY_CASHFLOW_PATH = FRONTEND_DIR / "billy-cashflow.js"
 BILLY_INCOME_PATH = FRONTEND_DIR / "billy-income.js"
 BILLY_ACCOUNTS_PATH = FRONTEND_DIR / "billy-accounts.js"
 FRONTEND_URL = "/bill_tracker/bill-tracker-card.js"
@@ -65,6 +66,7 @@ BILLY_REIMBURSEMENT_HISTORY_URL = "/bill_tracker/billy-reimbursement-history.js"
 BILLY_PANEL_URL = "/bill_tracker/billy-panel.js"
 EXTRA_I18N_URL = "/bill_tracker/billy-extra-i18n.js"
 BILLY_WIDGETS_URL = "/bill_tracker/billy-widgets.js"
+BILLY_CASHFLOW_URL = "/bill_tracker/billy-cashflow.js"
 BILLY_INCOME_URL = "/bill_tracker/billy-income.js"
 BILLY_ACCOUNTS_URL = "/bill_tracker/billy-accounts.js"
 BILLY_PANEL_MODULE_URL = f"{BILLY_PANEL_URL}?v={FRONTEND_CACHE_VERSION}"
@@ -247,6 +249,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             StaticPathConfig(BILLY_PANEL_URL, str(BILLY_PANEL_PATH), False),
             StaticPathConfig(EXTRA_I18N_URL, str(EXTRA_I18N_PATH), False),
             StaticPathConfig(BILLY_WIDGETS_URL, str(BILLY_WIDGETS_PATH), False),
+            StaticPathConfig(BILLY_CASHFLOW_URL, str(BILLY_CASHFLOW_PATH), False),
             StaticPathConfig(BILLY_INCOME_URL, str(BILLY_INCOME_PATH), False),
             StaticPathConfig(BILLY_ACCOUNTS_URL, str(BILLY_ACCOUNTS_PATH), False),
         ]
@@ -1087,6 +1090,7 @@ _RECURRING_COMMON = {
     ),
     vol.Optional("total_amount"): vol.Any(None, vol.Coerce(float)),
     vol.Optional("payer_id"): str,
+    vol.Optional("account_id"): str,
     vol.Optional("split"): [_SPLIT_ITEM_SCHEMA],
     vol.Optional("provider", default=""): str,
     vol.Optional("contract", default=""): str,
@@ -1112,6 +1116,7 @@ def _recurring_kwargs(msg):
         "installment_count": msg.get("installment_count"),
         **({"total_amount": msg["total_amount"]} if "total_amount" in msg else {}),
         "payer_id": msg.get("payer_id"),
+        **({"account_id": msg["account_id"]} if "account_id" in msg else {}),
         "split": msg.get("split"),
         "provider": msg.get("provider", ""),
         "contract": msg.get("contract", ""),

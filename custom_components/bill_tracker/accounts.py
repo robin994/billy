@@ -142,6 +142,9 @@ class AccountMixin:
             if not selected and self.default_account_id:
                 row["account_id"] = self.default_account_id
                 changed = True
+        for rule in getattr(self, "recurring_expenses", []):
+            if rule.get("account_id") and rule["account_id"] not in valid:
+                raise ValueError("A recurring expense refers to a missing account")
         return changed
 
     def _migrate_accounts(self) -> bool:
@@ -401,6 +404,8 @@ class AccountMixin:
             raise ValueError("Account has linked bills or income")
         if any(row.get("account_id") == account_id for row in getattr(self, "recurring_payments", [])):
             raise ValueError("Account has recorded recurring payments")
+        if any(row.get("account_id") == account_id for row in getattr(self, "recurring_expenses", [])):
+            raise ValueError("Account has linked recurring expenses")
         self.accounts = [row for row in self.accounts if row["id"] != account_id]
         if self.default_account_id == account_id:
             self.default_account_id = self.accounts[0]["id"] if self.accounts else None

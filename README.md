@@ -36,7 +36,8 @@ Billy is an open-source Home Assistant custom integration for organizing househo
 | **Income tracking** | Record confirmed or expected income, including variable recurring salaries and one-time receipts. |
 | **Automatic bill parsing** | Use Home Assistant IMAP sources and community YAML parsers to extract supported invoices from emails and PDFs. |
 | **Parser community** | Discover providers across multiple countries, install and test parsers, share your own, and provide version-scoped feedback. |
-| **Native Home Assistant UI** | A dedicated `/billy` sidebar with seven compact Lovelace dashboard widgets, localized in six languages. |
+| **Cash balance projection** | Month-end balances per account and household total, with expected cash movements and Home Assistant sensors. |
+| **Native Home Assistant UI** | A dedicated `/billy` sidebar with eight compact Lovelace dashboard widgets, localized in six languages. |
 
 ## Explore Billy
 
@@ -54,6 +55,7 @@ Add focused cards to existing Home Assistant dashboards:
 | Upcoming expenses | `custom:billy-upcoming-card` |
 | Recurring expenses | `custom:billy-recurring-card` |
 | Reimbursements / balances | `custom:billy-balances-card` |
+| Cash balance projection | `custom:billy-cashflow-card` |
 | Parser status | `custom:billy-parser-status-card` |
 
 For example, on a **Sections** dashboard you can let the Upcoming widget fill the available width:
@@ -113,7 +115,7 @@ For detailed configuration and security constraints, see [Income & document arch
 - [Changelog — version-by-version updates](CHANGELOG.md)
 - [GitHub issues and feature requests](https://github.com/robin994/billy/issues)
 
-The deprecated `custom:bill-tracker-card` remains available to existing dashboards during Billy 0.x, but new dashboards should use the seven dedicated widgets. For Lovelace installations in YAML resource mode, register `/bill_tracker/billy-lovelace.js?v=0.21.0-r1` as a JavaScript module; keep the legacy `bill-tracker-card.js` resource only if an existing dashboard still uses it.
+The deprecated `custom:bill-tracker-card` remains available to existing dashboards during Billy 0.x, but new dashboards should use the eight dedicated widgets. For Lovelace installations in YAML resource mode, register `/bill_tracker/billy-lovelace.js?v=0.22.0-r1` as a JavaScript module; keep the legacy `bill-tracker-card.js` resource only if an existing dashboard still uses it.
 
 ## Contributing and support
 
@@ -122,4 +124,4 @@ Bug reports, parser requests and improvements are welcome through [Billy issues]
 Maintained by [@robin994](https://github.com/robin994). If you find Billy useful, consider [starring the repository](https://github.com/robin994/billy) or [supporting its development](https://paypal.me/rtortora94).
 
 ---
-**Billy 0.21.0** · Open source · Home Assistant integration
+**Billy 0.22.0** · Open source · Home Assistant integration

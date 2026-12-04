@@ -1,13 +1,14 @@
-import './billy-parser-manager.js?v=0.21.0-r1'
-import './billy-accounts.js?v=0.21.0-r1'
-import { billyCategoryLabel } from './bill-tracker-i18n.js?v=0.21.0-r1'
+import './billy-parser-manager.js?v=0.22.0-r1'
+import './billy-accounts.js?v=0.22.0-r1'
+import { liquidityText, renderLiquidity } from './billy-cashflow.js?v=0.22.0-r1'
+import { billyCategoryLabel } from './bill-tracker-i18n.js?v=0.22.0-r1'
 import {
   BILLY_ERROR_TEXT,
   BILLY_PANEL_EXTRA_TEXT,
   BILLY_PLACEHOLDER_TEXT,
-} from './billy-extra-i18n.js?v=0.21.0-r1'
+} from './billy-extra-i18n.js?v=0.22.0-r1'
 
-const BILLY_PANEL_VERSION = '0.21.0'
+const BILLY_PANEL_VERSION = '0.22.0'
 
 const TEXT = {
   en: {
@@ -41,6 +42,7 @@ const TEXT = {
     recurringPaymentDate: 'Actual payment date',
     recurringPaymentAmount: 'Amount paid',
     recurringAccount: 'Debited account',
+    recurringDefaultAccount: 'Default account',
     recurringNoAccount: 'No account configured',
     recurringPaymentNote: 'Payment note',
     recurringAlreadyRecorded: 'Already recorded as a paid Bill in Billy (avoid double counting)',
@@ -446,6 +448,7 @@ const TEXT = {
     recurringPaymentDate: 'Data effettiva di pagamento',
     recurringPaymentAmount: 'Importo pagato',
     recurringAccount: 'Conto di addebito',
+    recurringDefaultAccount: 'Conto predefinito',
     recurringNoAccount: 'Nessun conto configurato',
     recurringPaymentNote: 'Nota sul pagamento',
     recurringAlreadyRecorded: 'Gia registrata come bolletta pagata in Billy (evita il doppio conteggio)',
@@ -2379,6 +2382,7 @@ class BillyDashboard extends HTMLElement {
             <button class="secondary full" data-nav="parsers">${escapeHtml(this._t('viewParsers'))}</button>
           </article>
         </div>
+        ${this._data.liquidity?.configured ? `<article class="panel"><div class="panel-head"><div><h2>${escapeHtml(liquidityText(localeOf(this._hass))[0])}</h2><p>${escapeHtml(liquidityText(localeOf(this._hass))[1])}</p></div></div>${renderLiquidity(this._data.liquidity, { months: 12, accounts: 'all', show_total: true }, localeOf(this._hass), value => this._money(value))}</article>` : ''}
         ${this._recurringOverview()}
         ${this._reimbursements()}
       </div>
@@ -4308,6 +4312,7 @@ class BillyRecurring extends HTMLElement {
         <label><span id="recurring-amount-label">${escapeHtml(row?.kind === 'installment' || row?.kind === 'mortgage' ? this._t('recurringRegularAmount') : this._t('amount'))}</span><input name="amount" type="number" min="0.01" step="0.01" required value="${escapeHtml(row?.amount ?? '')}"></label>
         <label><span>${escapeHtml(this._t('interval'))}</span><select name="interval_months">${intervals.map((value) => `<option value="${value}" ${Number(row?.interval_months || 1) === value ? 'selected' : ''}>${escapeHtml(this._frequency(value))}</option>`).join('')}</select></label>
         <label><span>${escapeHtml(this._t('payer'))}</span><select name="payer_id"><option value="">${escapeHtml(this._t('none'))}</option>${payers.map((payer) => `<option value="${escapeHtml(payer.id)}" ${payer.id === payerId ? 'selected' : ''}>${escapeHtml(payer.name)}</option>`).join('')}</select></label>
+        ${(this._data?.accounts || []).length ? `<label><span>${escapeHtml(this._t('recurringAccount'))}</span><select name="account_id"><option value="">${escapeHtml(this._t('recurringDefaultAccount'))}</option>${this._data.accounts.map(account => `<option value="${escapeHtml(account.id)}" ${account.id === row?.account_id ? 'selected' : ''}>${escapeHtml(account.name)}</option>`).join('')}</select></label>` : ''}
         <div class="hint">${escapeHtml(this._t('recurringSplitHelp'))}</div>
         <label><span>${escapeHtml(this._t('activationDate'))}</span><input name="start_date" type="date" required value="${escapeHtml(row?.start_date || this._today())}"></label>
         <label data-expiration><span>${escapeHtml(this._t('expirationDate'))}</span><input name="end_date" type="date" value="${escapeHtml(row?.end_date || '')}"></label>
@@ -4439,6 +4444,7 @@ class BillyRecurring extends HTMLElement {
       kind: String(values.get('kind') || 'recurring'),
       category_id: String(values.get('category_id') || ''),
       house_id: String(values.get('house_id') || ''),
+      ...(values.has('account_id') ? { account_id: String(values.get('account_id') || '') } : {}),
       amount: Number(values.get('amount') || 0),
       interval_months: Number(values.get('interval_months') || 1),
       start_date: String(values.get('start_date') || ''),
@@ -4547,7 +4553,8 @@ class BillyRecurring extends HTMLElement {
     const accounts = this._data?.accounts || []
     const payment = (this._data?.recurring_payments || [])
       .find(row => row.recurring_id === recurringId && row.due_date === dueDate)
-    const accountId = payment?.account_id || this._data?.default_account_id || ''
+    const rule = (this._data?.recurring_expenses || []).find(row => row.id === recurringId)
+    const accountId = payment?.account_id || rule?.account_id || this._data?.default_account_id || ''
     card.innerHTML = `<form id="recurring-payment-form">
       <div class="modal-head"><div><h3>${escapeHtml(this._t(payment ? 'recurringEditPayment' : 'recurringRecordPayment'))}</h3>
         <div class="hint">${escapeHtml(this._date(dueDate))}</div></div>
@@ -6085,7 +6092,7 @@ class BillyPanel extends HTMLElement {
       return
     }
     if (!this._incomePromise) {
-      this._incomePromise = import('./billy-income.js?v=0.21.0-r1').catch((error) => {
+      this._incomePromise = import('./billy-income.js?v=0.22.0-r1').catch((error) => {
         this._incomePromise = null
         for (const id of ['income-panel', 'recurring-income-panel']) {
           const section = this.shadowRoot?.getElementById(id)
@@ -6105,7 +6112,7 @@ class BillyPanel extends HTMLElement {
     }
     if (!this._reimbursementHistoryPromise) {
       this._reimbursementHistoryPromise = import(
-        './billy-reimbursement-history.js?v=0.21.0-r1'
+        './billy-reimbursement-history.js?v=0.22.0-r1'
       ).catch((error) => {
         this._reimbursementHistoryPromise = null
         const section = this.shadowRoot?.querySelector(
