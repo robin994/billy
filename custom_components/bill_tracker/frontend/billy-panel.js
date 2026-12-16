@@ -1,14 +1,14 @@
-import './billy-parser-manager.js?v=0.22.0-r1'
-import './billy-accounts.js?v=0.22.0-r1'
-import { liquidityText, renderLiquidity } from './billy-cashflow.js?v=0.22.0-r1'
-import { billyCategoryLabel } from './bill-tracker-i18n.js?v=0.22.0-r1'
+import './billy-parser-manager.js?v=0.23.0-r1'
+import './billy-accounts.js?v=0.23.0-r1'
+import { liquidityText, renderLiquidity } from './billy-cashflow.js?v=0.23.0-r1'
+import { billyCategoryLabel } from './bill-tracker-i18n.js?v=0.23.0-r1'
 import {
   BILLY_ERROR_TEXT,
   BILLY_PANEL_EXTRA_TEXT,
   BILLY_PLACEHOLDER_TEXT,
-} from './billy-extra-i18n.js?v=0.22.0-r1'
+} from './billy-extra-i18n.js?v=0.23.0-r1'
 
-const BILLY_PANEL_VERSION = '0.22.0'
+const BILLY_PANEL_VERSION = '0.23.0'
 
 const TEXT = {
   en: {
@@ -6577,7 +6577,7 @@ class BillyPanel extends HTMLElement {
       return
     }
     if (!this._incomePromise) {
-      this._incomePromise = import('./billy-income.js?v=0.22.0-r1').catch((error) => {
+      this._incomePromise = import('./billy-income.js?v=0.23.0-r1').catch((error) => {
         this._incomePromise = null
         for (const id of ['income-panel', 'recurring-income-panel']) {
           const section = this.shadowRoot?.getElementById(id)
@@ -6597,7 +6597,7 @@ class BillyPanel extends HTMLElement {
     }
     if (!this._reimbursementHistoryPromise) {
       this._reimbursementHistoryPromise = import(
-        './billy-reimbursement-history.js?v=0.22.0-r1'
+        './billy-reimbursement-history.js?v=0.23.0-r1'
       ).catch((error) => {
         this._reimbursementHistoryPromise = null
         const section = this.shadowRoot?.querySelector(
