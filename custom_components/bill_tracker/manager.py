@@ -37,6 +37,7 @@ from .document_archive import (
     archive_maintenance_plan, apply_archive_maintenance, rollback_archive_maintenance,
 )
 from .income import IncomeMixin
+from .localization import backend_labels
 from .accounts import AccountMixin, _cents, _value
 from .exporter import (
     csv_bytes,
@@ -158,6 +159,10 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
 
         if changed or data.get("schema_version") != STORAGE_SCHEMA_VERSION:
             await self._save()
+
+    @property
+    def display_labels(self) -> dict[str, str]:
+        return backend_labels(getattr(self.hass.config, "language", "en"))
 
     @property
     def currency(self) -> str:
@@ -1802,7 +1807,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             return recurring_csv_bytes(rows, currency=self.currency), "text/csv;charset=utf-8", "csv"
         if fmt == "xlsx":
             return (
-                recurring_xlsx_bytes(rows, currency=self.currency),
+                recurring_xlsx_bytes(rows, currency=self.currency, language=language),
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 "xlsx",
             )
@@ -2060,6 +2065,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
 
     def _pairwise_debts(self) -> list[dict[str, Any]]:
         """Build outstanding reimbursements independently from bill payment status."""
+        labels = getattr(self, "display_labels", {})
         self._sync_recurring_occurrences()
         gross: dict[tuple[str, str], float] = defaultdict(float)
         expense_ids: dict[tuple[str, str], set[str]] = defaultdict(set)
@@ -2110,7 +2116,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
                             "label": str(
                                 item.get("provider")
                                 or (category.get("name") if category else "")
-                                or "Bill"
+                                or labels.get("bill", "Bill")
                             ),
                             "date": str(
                                 item.get("due_date")
@@ -2160,7 +2166,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
                             "label": str(
                                 (recurring or {}).get("name")
                                 or item.get("name")
-                                or "Recurring expense"
+                                or labels.get("recurring_expense", "Recurring expense")
                             ),
                             "date": str(item.get("due_date") or ""),
                         }
@@ -3463,7 +3469,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             split.append(
                 {
                     **dict(part),
-                    "name": str(participant.get("name")) if participant else "Pagante rimosso",
+                    "name": str(participant.get("name")) if participant else self.display_labels.get("removed_payer", "Pagante rimosso"),
                 }
             )
         reimbursement = self._recurring_occurrence_reimbursement_state(item)
@@ -3509,7 +3515,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             split.append(
                 {
                     **dict(part),
-                    "name": str(participant.get("name")) if participant else "Pagante rimosso",
+                    "name": str(participant.get("name")) if participant else self.display_labels.get("removed_payer", "Pagante rimosso"),
                 }
             )
         occurrences = [
@@ -3624,7 +3630,8 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
         split = []
         for part in item.get("split", []):
             participant = self.payer(str(part.get("payer_id", "")))
-            split.append({**dict(part), "name": str(participant.get("name")) if participant else "Pagante rimosso"})
+            name = str(participant.get("name")) if participant else self.display_labels.get("removed_payer", "Pagante rimosso")
+            split.append({**dict(part), "name": name})
         reimbursement = self._expense_reimbursement_state(item)
         period = self._billing_period_info(
             item,
@@ -3639,7 +3646,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             ),
             "year": int(item["paid_year"]),
             "month": int(item["paid_month"]),
-            "category": str(category.get("name")) if category else "Bolletta rimossa",
+            "category": str(category.get("name")) if category else self.display_labels.get("removed_category", "Bolletta rimossa"),
             "category_color": str(category.get("color", "#A0A7B4")) if category else "#A0A7B4",
             "consumption_unit": str(item.get("consumption_unit") or (category.get("consumption_unit", "") if category else "")),
             "currency": self.currency,
@@ -3659,6 +3666,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
         }
 
     def _public_settlement(self, item: dict[str, Any]) -> dict[str, Any]:
+        labels = getattr(self, "display_labels", {})
         source = self.payer(str(item.get("from_payer_id", "")))
         target = self.payer(str(item.get("to_payer_id", "")))
         expense_count = len([x for x in item.get("expense_ids", []) if x])
@@ -3700,7 +3708,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
                         else ""
                     )
                     or (str(category.get("name") or "") if category else "")
-                    or "Bill",
+                    or labels.get("bill", "Bill"),
                     "date": (
                         str(expense.get("due_date") or expense.get("payment_date") or "")
                         if expense is not None
@@ -3754,7 +3762,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
                         else ""
                     )
                     or (str(recurring.get("name") or "") if recurring else "")
-                    or "Recurring expense",
+                    or labels.get("recurring_expense", "Recurring expense"),
                     "date": (
                         str(occurrence.get("due_date") or "")
                         if occurrence is not None
@@ -3780,8 +3788,8 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             )
         return {
             **dict(item),
-            "from_name": str(source.get("name")) if source else "Pagante rimosso",
-            "to_name": str(target.get("name")) if target else "Pagante rimosso",
+            "from_name": str(source.get("name")) if source else labels.get("removed_payer", "Pagante rimosso"),
+            "to_name": str(target.get("name")) if target else labels.get("removed_payer", "Pagante rimosso"),
             "expense_count": expense_count,
             "recurring_count": recurring_count,
             "item_count": expense_count + recurring_count,

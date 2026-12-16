@@ -40,6 +40,23 @@ _MONTHS_IT = {
 }
 
 
+# Keys follow the accent- and dotless-i normalization in _date.
+_MONTHS_TR = {
+    "ocak": 1, "oca": 1,
+    "subat": 2, "sub": 2,
+    "mart": 3, "mar": 3,
+    "nisan": 4, "nis": 4,
+    "mayis": 5, "may": 5,
+    "haziran": 6, "haz": 6,
+    "temmuz": 7, "tem": 7,
+    "agustos": 8, "agu": 8,
+    "eylul": 9, "eyl": 9,
+    "ekim": 10, "eki": 10,
+    "kasim": 11, "kas": 11,
+    "aralik": 12, "ara": 12,
+}
+
+
 class ParserError(ValueError):
     """Raised when a parser cannot safely parse the supplied message."""
 
@@ -276,10 +293,13 @@ class ParserEngine:
             except ValueError:
                 pass
 
-        if locale.lower().startswith("it"):
+        if locale.lower().startswith(("it", "tr")):
             normalized = self._strip_accents(text.casefold())
-            month_map = {self._strip_accents(key): value for key, value in _MONTHS_IT.items()}
-            match = re.fullmatch(r"(\d{1,2})\s+([a-z]+)(?:\s+(\d{2}|\d{4}))?", normalized)
+            month_map = _MONTHS_IT
+            if locale.lower().startswith("tr"):
+                normalized = normalized.replace("ı", "i")
+                month_map = _MONTHS_TR
+            match = re.fullmatch(r"(\d{1,2})\s+([a-z]+)\.?(?:\s+(\d{2}|\d{4}))?", normalized)
             if match:
                 day = int(match.group(1))
                 month = month_map.get(match.group(2))
@@ -296,9 +316,13 @@ class ParserEngine:
 
     def _decimal(self, raw: str, locale: str) -> float:
         text = raw.strip().replace("\u00a0", "").replace(" ", "")
-        if locale.lower().startswith(("it", "de", "es", "fr", "pt")):
+        if locale.lower().startswith(("it", "de", "es", "fr", "pt", "tr")):
             if "," in text:
                 text = text.replace(".", "").replace(",", ".")
+            elif locale.lower().startswith("tr") and re.fullmatch(
+                r"(?:₺|TL|TRY)?[+-]?\d{1,3}(?:\.\d{3})+(?:₺|TL|TRY)?", text, re.IGNORECASE
+            ):
+                text = text.replace(".", "")
         elif text.count(",") == 1 and "." not in text:
             text = text.replace(",", ".")
         text = re.sub(r"[^0-9+\-.]", "", text)

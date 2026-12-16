@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-SUPPORTED_LANGUAGES = {"en", "it", "es", "fr", "de", "pt"}
+SUPPORTED_LANGUAGES = {"en", "it", "es", "fr", "de", "pt", "tr"}
 
 
 def normalize_language(value: Any) -> str:
@@ -22,6 +22,9 @@ def normalize_language(value: Any) -> str:
 CONFIG_LABELS: dict[str, dict[str, str]] = {
     "en": {
         "none": "None", "edit": "Edit", "delete": "Delete", "share": "share", "disabled": "disabled",
+        "imap_missing": "missing", "imap_available": "available", "update": "update", "installed": "installed",
+        "custom": "custom", "official": "official", "export": "Export custom YAML",
+        "approve": "Import", "reject": "Ignore",
         "interval_1": "Monthly", "interval_2": "Every 2 months", "interval_3": "Quarterly",
         "interval_4": "Every 4 months", "interval_6": "Half-yearly", "interval_12": "Yearly",
     },
@@ -50,6 +53,14 @@ CONFIG_LABELS: dict[str, dict[str, str]] = {
         "interval_1": "Mensal", "interval_2": "A cada 2 meses", "interval_3": "Trimestral",
         "interval_4": "A cada 4 meses", "interval_6": "Semestral", "interval_12": "Anual",
     },
+    "tr": {
+        "none": "Yok", "edit": "Düzenle", "delete": "Sil", "share": "pay", "disabled": "devre dışı",
+        "imap_missing": "bulunamadı", "imap_available": "kullanılabilir", "update": "güncelleme var", "installed": "kurulu",
+        "custom": "özel", "official": "resmî", "export": "Özel YAML dosyasını dışa aktar",
+        "approve": "İçe aktar", "reject": "Yok say",
+        "interval_1": "Aylık", "interval_2": "2 ayda bir", "interval_3": "3 ayda bir",
+        "interval_4": "4 ayda bir", "interval_6": "6 ayda bir", "interval_12": "Yıllık",
+    },
 }
 
 CATEGORY_LABELS: dict[str, dict[str, str]] = {
@@ -59,6 +70,7 @@ CATEGORY_LABELS: dict[str, dict[str, str]] = {
     "fr": {"internet": "Internet", "electricity": "Électricité", "water": "Eau", "gas": "Gaz", "condominium": "Copropriété", "phone": "Téléphone", "tari": "Déchets / taxe", "other": "Autre"},
     "de": {"internet": "Internet", "electricity": "Strom", "water": "Wasser", "gas": "Gas", "condominium": "Hausverwaltung", "phone": "Telefon", "tari": "Abfall / Steuer", "other": "Sonstiges"},
     "pt": {"internet": "Internet", "electricity": "Eletricidade", "water": "Água", "gas": "Gás", "condominium": "Condomínio", "phone": "Telefone", "tari": "Resíduos / imposto", "other": "Outro"},
+    "tr": {"internet": "İnternet", "electricity": "Elektrik", "water": "Su", "gas": "Doğal gaz", "condominium": "Aidat", "phone": "Telefon", "tari": "Atık / vergi", "other": "Diğer"},
 }
 
 REPORT_LABELS: dict[str, dict[str, str]] = {
@@ -134,7 +146,34 @@ REPORT_LABELS: dict[str, dict[str, str]] = {
         "period_start": "Início do período", "period_end": "Fim do período", "payer": "Pagador", "split": "Divisão", "id": "ID",
         "paid_total": "Total pago", "bills_count": "Contas",
     },
+    "tr": {
+        "report_title": "Billy - Fatura raporu", "period": "Dönem", "generated": "Oluşturulma tarihi", "no_data": "Seçilen dönemde veri yok",
+        "bills": "Faturalar", "total": "Toplam", "paid": "Ödendi", "unpaid": "Ödenmedi",
+        "payments_trend": "Ödeme eğilimi", "normalized_cost": "Aylara dağıtılmış maliyet",
+        "totals_by_type": "Türe göre toplamlar", "report_note": "Rapor, faturaları fatura ayına göre filtreler. Aylık maliyet hesaplanırken her fatura tutarı kapsadığı döneme dağıtılır.",
+        "bill_details": "Fatura ayrıntıları", "month": "Ay", "type": "Tür", "amount": "Tutar", "status": "Durum",
+        "due_date": "Son ödeme tarihi", "payment_date": "Ödeme tarihi", "provider": "Sağlayıcı", "contract": "Sözleşme",
+        "consumption": "Tüketim", "note": "Not", "sheet_bills": "Faturalar", "sheet_summary": "Aylık özet",
+        "interval_months": "Aralık (ay)", "currency": "Para birimi", "unit": "Birim", "billing_month": "Fatura ayı",
+        "period_start": "Dönem başlangıcı", "period_end": "Dönem sonu", "payer": "Ödeyen", "split": "Paylaşım", "id": "Kimlik",
+        "paid_total": "Ödenen toplam", "bills_count": "Fatura sayısı",
+    },
 }
+
+
+BACKEND_LABELS: dict[str, dict[str, str]] = {
+    "tr": {
+        "bill": "Fatura", "recurring_expense": "Düzenli gider",
+        "removed_payer": "Kaldırılmış ödeyen", "removed_category": "Kaldırılmış fatura türü",
+        "liquidity_total": "Billy toplam likiditesi", "liquidity_account": "Billy hesap likiditesi",
+        "liquidity_named": "Billy likiditesi: {name}",
+    },
+}
+
+
+def backend_labels(language: Any) -> dict[str, str]:
+    """Display overrides only; keep existing defaults for other locales."""
+    return BACKEND_LABELS.get(normalize_language(language), {})
 
 
 def config_label(language: Any, key: str) -> str:

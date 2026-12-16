@@ -1,4 +1,5 @@
-import { BILLY_PLACEHOLDER_TEXT } from './billy-extra-i18n.js?v=0.22.0-r1'
+import { billyCategoryLabel } from './bill-tracker-i18n.js?v=0.22.0-r1'
+import { BILLY_ERROR_TEXT, BILLY_PLACEHOLDER_TEXT } from './billy-extra-i18n.js?v=0.22.0-r1'
 import { liquidityText, renderLiquidity } from './billy-cashflow.js?v=0.22.0-r1'
 
 const BILLY_WIDGETS_VERSION = '0.22.0'
@@ -48,6 +49,8 @@ const WIDGET_TEXT = {
     updates: 'Updates',
     errors: 'Errors',
     parserHealth: 'Community parser health',
+    parserTitle: 'Billy Parser',
+    other: 'Other',
   },
   it: {
     openBilly: 'Apri Billy',
@@ -93,6 +96,8 @@ const WIDGET_TEXT = {
     updates: 'Aggiornamenti',
     errors: 'Errori',
     parserHealth: 'Stato parser community',
+    parserTitle: 'Billy Parser',
+    other: 'Altro',
   },
   es: {
     openBilly: 'Abrir Billy',
@@ -138,6 +143,8 @@ const WIDGET_TEXT = {
     updates: 'Actualizaciones',
     errors: 'Errores',
     parserHealth: 'Estado de parsers de la comunidad',
+    parserTitle: 'Billy Parser',
+    other: 'Otro',
   },
   fr: {
     openBilly: 'Ouvrir Billy',
@@ -183,6 +190,8 @@ const WIDGET_TEXT = {
     updates: 'Mises à jour',
     errors: 'Erreurs',
     parserHealth: 'État des parsers communautaires',
+    parserTitle: 'Billy Parser',
+    other: 'Autre',
   },
   de: {
     openBilly: 'Billy öffnen',
@@ -228,6 +237,8 @@ const WIDGET_TEXT = {
     updates: 'Updates',
     errors: 'Fehler',
     parserHealth: 'Status der Community-Parser',
+    parserTitle: 'Billy Parser',
+    other: 'Sonstiges',
   },
   pt: {
     openBilly: 'Abrir Billy',
@@ -273,6 +284,55 @@ const WIDGET_TEXT = {
     updates: 'Atualizações',
     errors: 'Erros',
     parserHealth: 'Estado dos parsers da comunidade',
+    parserTitle: 'Billy Parser',
+    other: 'Outro',
+  },
+  tr: {
+    openBilly: 'Billy’yi aç',
+    loading: 'Billy yükleniyor…',
+    thisMonth: 'Bu ay',
+    outstanding: 'Ödenecek tutar',
+    nextMonth: 'Gelecek ay',
+    yearTotal: 'Yıllık toplam',
+    monthlyRecurring: 'Aylık düzenli giderler',
+    reimbursements: 'Geri ödemeler',
+    summarySubtitle: 'Bir bakışta ev faturaları',
+    spending: 'Harcamalar',
+    bills: 'Faturalar',
+    recurring: 'Düzenli giderler',
+    forecast: 'Tahmin',
+    noSpending: 'Henüz harcama verisi yok.',
+    historyForecast: 'Geçmiş ve tahmin',
+    noExpensesMonth: 'Bu ay gider yok.',
+    breakdown: 'Harcama dağılımı',
+    upcoming: 'Yaklaşan ödemeler',
+    bill: 'Fatura',
+    estimatedBill: 'Tahmini fatura',
+    nothingDue: 'Bu aralıkta vadesi gelen ödeme yok.',
+    nextDays: 'Önümüzdeki {days} gün',
+    recurringExpenses: 'Düzenli giderler',
+    subscription: 'Abonelik',
+    mortgage: 'Konut kredisi',
+    installment: 'Taksit',
+    otherRecurring: 'Diğer düzenli giderler',
+    monthly: 'aylık',
+    everyMonths: '{months} ayda bir',
+    next: 'sonraki ödeme:',
+    left: '{count} taksit kaldı',
+    noRecurring: 'Düzenli gider yok.',
+    shown: '{count} kayıt gösteriliyor',
+    payer: 'Ödeyen',
+    items: '{count} kalem',
+    everyoneEven: 'Kimsenin borcu yok.',
+    outstandingBalances: 'Bekleyen bakiyeler',
+    payWithMethod: '{method} ile öde',
+    installed: 'Yüklü',
+    experimental: 'Deneysel',
+    updates: 'Güncellemeler',
+    errors: 'Hatalar',
+    parserHealth: 'Topluluk ayrıştırıcılarının durumu',
+    parserTitle: 'Billy ayrıştırıcıları',
+    other: 'Diğer',
   },
 }
 
@@ -483,6 +543,39 @@ const CARD_META = {
       'Estado e atualizações dos parsers',
     ],
   ],
+  tr: [
+    ['billy-summary-card', 'Billy - Özet', 'Aylık faturaların kısa özeti'],
+    [
+      'billy-spending-card',
+      'Billy - Harcamalar',
+      'Geçmiş harcamalar ve harcama tahmini',
+    ],
+    [
+      'billy-breakdown-card',
+      'Billy - Harcama dağılımı',
+      'Fatura türüne göre güncel harcamalar',
+    ],
+    [
+      'billy-upcoming-card',
+      'Billy - Yaklaşan ödemeler',
+      'Vadesi yaklaşan faturalar ve düzenli ödemeler',
+    ],
+    [
+      'billy-recurring-card',
+      'Billy - Düzenli giderler',
+      'Düzenli giderler ve taksitler',
+    ],
+    [
+      'billy-balances-card',
+      'Billy - Bakiyeler',
+      'Ödeyenler arasındaki bekleyen geri ödemeler',
+    ],
+    [
+      'billy-parser-status-card',
+      'Billy - Ayrıştırıcı durumu',
+      'Ayrıştırıcıların çalışma ve güncelleme durumu',
+    ],
+  ],
 }
 
 function esc(value) {
@@ -643,12 +736,8 @@ class BillyWidgetBase extends HTMLElement {
   }
 
   get locale() {
-    return (
-      this._hass?.locale?.language ||
-      this._hass?.language ||
-      navigator.language ||
-      'en'
-    )
+    const locale = this._hass?.locale?.language || this._hass?.language || navigator.language || 'en'
+    return /^tr(?:[-_]|$)/i.test(locale) ? 'tr-TR' : locale
   }
 
   get language() {
@@ -664,6 +753,12 @@ class BillyWidgetBase extends HTMLElement {
       text = text.replaceAll(`{${name}}`, String(value))
     }
     return text
+  }
+
+  _categoryLabel(item, fallback) {
+    const name = item.category || item.category_name
+    if (!item.category_id) return name || fallback
+    return billyCategoryLabel(this.language, { id: item.category_id, name }) || fallback
   }
 
   get currency() {
@@ -707,7 +802,9 @@ class BillyWidgetBase extends HTMLElement {
         if (this.needsParserData) this._parserData = result[1]
       }
     } catch (error) {
-      if (connection === this._connection) this._error = error?.message || String(error)
+      if (connection === this._connection) {
+        this._error = BILLY_ERROR_TEXT[this.language]?.[error?.code] || error?.message || String(error)
+      }
     } finally {
       this._loading = false
       if (connection === this._connection) this._render()
@@ -946,25 +1043,29 @@ class BillyBreakdownCard extends BillyWidgetBase {
     if (!this._data) return []
     const key = monthKey()
     const totals = new Map()
+    const add = (kind, id, rawName, item) => {
+      const group = id ? `${kind}:id:${id}` : `${kind}:name:${rawName || ''}`
+      if (!totals.has(group)) totals.set(group, { kind, item, amount: 0 })
+      totals.get(group).amount += number(item.amount)
+    }
     for (const expense of this._data.expenses || []) {
       if (!expense.paid) continue
       const paidKey = `${expense.paid_year}-${String(expense.paid_month).padStart(2, '0')}`
       if (paidKey !== key) continue
-      const name = expense.category || expense.category_name || 'Other'
-      totals.set(name, number(totals.get(name)) + number(expense.amount))
+      add('bill', expense.category_id, expense.category || expense.category_name, expense)
     }
     if (this._config.show_recurring !== false) {
       for (const item of this._data.current_month_recurring || []) {
-        totals.set(
-          item.name || 'Recurring',
-          number(totals.get(item.name || 'Recurring')) + number(item.amount),
-        )
+        add('recurring', item.id, item.name, item)
       }
     }
-    return [...totals.entries()]
-      .map(([name, amount]) => ({ name, amount }))
+    return [...totals.values()]
       .sort((a, b) => b.amount - a.amount)
       .slice(0, Math.max(1, Number(this._config.limit || 8)))
+      .map(({ kind, item, amount }) => ({
+        name: kind === 'bill' ? this._categoryLabel(item, this.t('other')) : item.name || this.t('recurring'),
+        amount,
+      }))
   }
 
   _render() {
@@ -1013,12 +1114,12 @@ class BillyUpcomingCard extends BillyWidgetBase {
       return (this._data.current_month_unpaid_bills || [])
         .map((expense) => ({
           id: expense.id,
-          name: expense.category || this.t('bill'),
+          name: this._categoryLabel(expense, this.t('bill')),
           amount: number(expense.amount),
           due: expense.due_date || '',
           source: expense.is_placeholder ? 'placeholder' : 'bill',
         }))
-        .sort((a, b) => a.due.localeCompare(b.due) || a.name.localeCompare(b.name))
+        .sort((a, b) => a.due.localeCompare(b.due) || a.name.localeCompare(b.name, this.locale))
         .slice(0, Math.max(1, Number(this._config.limit || 6)))
     }
     const today = isoToday()
@@ -1033,7 +1134,7 @@ class BillyUpcomingCard extends BillyWidgetBase {
       if (expense.paid || !due || due < today || due > maxIso) continue
       items.push({
         id: expense.id,
-        name: expense.category || expense.provider || this.t('bill'),
+        name: this._categoryLabel(expense, expense.provider || this.t('bill')),
         amount: number(expense.amount),
         due,
         source: expense.is_placeholder ? 'placeholder' : 'bill',
@@ -1043,7 +1144,7 @@ class BillyUpcomingCard extends BillyWidgetBase {
       const due = item.due_date || `${item.key}-28`
       if (due < today || due > maxIso) continue
       items.push({
-        name: item.category || this.t('upcoming'),
+        name: this._categoryLabel(item, this.t('upcoming')),
         amount: number(item.amount),
         due,
         source: item.source,
@@ -1244,7 +1345,7 @@ class BillyParserStatusCard extends BillyWidgetBase {
   }
 
   static getStubConfig() {
-    return { title: 'Billy Parser', forecast_months: 1 }
+    return { title: '', forecast_months: 1 }
   }
 
   get extraStyles() {
@@ -1273,7 +1374,7 @@ class BillyParserStatusCard extends BillyWidgetBase {
       <div class="stat"><span class="value ${errors ? 'bad' : ''}">${errors}</span><span class="label">${esc(this.t('errors'))}</span></div>
     </div>`
     this.shadowRoot.innerHTML = this._shell(
-      this._config.title || 'Billy Parser',
+      this._config.title || this.t('parserTitle'),
       this.t('parserHealth'),
       body,
       'parsers',
@@ -1299,7 +1400,8 @@ function registerBillyWidgets() {
   }
 
   window.customCards = window.customCards || []
-  const pickerLanguage = String(navigator.language || 'en')
+  const hass = document.querySelector('home-assistant')?.hass
+  const pickerLanguage = String(hass?.locale?.language || hass?.language || navigator.language || 'en')
     .toLowerCase()
     .split(/[-_]/)[0]
   const [cashflowTitle, cashflowDescription] = liquidityText(pickerLanguage)

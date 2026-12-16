@@ -1,3 +1,4 @@
+import { billyCategoryLabel } from './bill-tracker-i18n.js?v=0.22.0-r1'
 import {
   BILLY_ERROR_TEXT,
   BILLY_PARSER_EXTRA_TEXT,
@@ -6,8 +7,12 @@ import {
 const BILLY_PARSER_MANAGER_VERSION = '0.22.0'
 
 const TEXT = {
+  ...BILLY_PARSER_EXTRA_TEXT,
   en: {
     title: 'Parser management',
+    loading: 'Loading…',
+    disabled: 'disabled',
+    unknown: 'unknown',
     subtitle: 'Install, update and configure automatic bill parsers.',
     refresh: 'Refresh list',
     refreshing: 'Refreshing…',
@@ -130,6 +135,134 @@ const TEXT = {
     editorLoading: 'Loading parser…',
     customIdLocked:
       'The parser ID cannot be changed while editing an existing custom parser.',
+  },
+  tr: {
+    title: 'Ayrıştırıcı yönetimi',
+    loading: 'Yükleniyor…',
+    disabled: 'devre dışı',
+    unknown: 'Bilinmiyor',
+    subtitle: 'Otomatik fatura ayrıştırıcılarını yükleyin, güncelleyin ve yapılandırın.',
+    refresh: 'Listeyi yenile',
+    refreshing: 'Yenileniyor…',
+    search: 'Sağlayıcı, ayrıştırıcı veya fatura türü ara…',
+    country: 'Ülke',
+    allCountries: 'Tüm ülkeler',
+    billType: 'Fatura türü',
+    allBillTypes: 'Tüm fatura türleri',
+    installationStatus: 'Kurulum durumu',
+    catalogStatus: 'Katalog durumu',
+    allCatalogStatuses: 'Tüm katalog durumları',
+    all: 'Tümü',
+    installed: 'Yüklü',
+    notInstalled: 'Yüklü değil',
+    updates: 'Güncellemesi olanlar',
+    incompatible: 'Uyumsuz',
+    deprecated: 'Kullanımdan kaldırıldı',
+    sort: 'Sırala',
+    sortCountry: 'Ülke → sağlayıcı',
+    sortProvider: 'Sağlayıcı',
+    sortType: 'Fatura türü',
+    sortUpdates: 'Önce güncellemesi olanlar',
+    available: 'Yüklenebilir',
+    outdated: 'Güncelleme var',
+    catalogOutdated: 'Güncel değil',
+    removed: 'Katalogdan kaldırıldı',
+    error: 'Hata',
+    custom: 'Özel',
+    requires: 'Gereken Billy sürümü:',
+    version: 'Sürüm',
+    installedVersion: 'Yüklü sürüm',
+    remoteVersion: 'Yeni sürüm',
+    install: 'Yükle',
+    update: 'Güncelle',
+    configure: 'Yapılandır',
+    remove: 'Kaldır',
+    close: 'Kapat',
+    save: 'Kaydet',
+    enabled: 'Ayrıştırıcı etkin',
+    autoImport: 'Otomatik içe aktar',
+    autopay: 'İçe aktarılan faturaları ödendi olarak işaretle',
+    autopayJoint: 'Ortak hesap geri ödemelerini de kapat',
+    autopayScheduled: 'Son ödeme tarihinde otomatik öde',
+    autopayScheduledHelp:
+      'Son ödeme tarihi gereklidir. Bu tarihe kadar fatura planlanmış olarak görünür ve gecikmiş sayılmaz.',
+    autopayPaymentDate: 'Ödeme tarihi',
+    dueDate: 'Son ödeme tarihi',
+    issueDate: 'Düzenleme tarihi',
+    importDate: 'İçe aktarma tarihi',
+    category: 'Billy fatura türü',
+    defaultPayer: 'Varsayılan ödeyen',
+    defaultSplit: 'Varsayılan paylaşım',
+    noDefaultPayer: 'Varsayılan ödeyen yok',
+    noResults: 'Seçilen filtrelere uygun ayrıştırıcı bulunamadı.',
+    catalogUpdated: 'Son katalog güncellemesi',
+    catalogCacheWarning:
+      'Uzak katalog yenilenemedi. Önbellekteki son katalog gösteriliyor.',
+    catalogUnavailable:
+      '{country} için henüz resmî bir ayrıştırıcı kataloğu yok. Özel ayrıştırıcıları kullanmaya devam edebilirsiniz. Diğer kataloglara göz atmak için “Tüm ülkeler” seçeneğini seçin.',
+    lastIngestion: 'Son IMAP olayı',
+    never: 'henüz yok',
+    parsers: 'ayrıştırıcı',
+    updateCount: 'güncelleme var',
+    confirmRemove:
+      'Bu ayrıştırıcı kaldırılsın mı? Daha önce içe aktarılan faturalar silinmez.',
+    installTitle: 'Ayrıştırıcı yükle',
+    updateTitle: 'Ayrıştırıcıyı güncelle',
+    configureTitle: 'Ayrıştırıcıyı yapılandır',
+    loadError: 'Ayrıştırıcı verileri yüklenemedi.',
+    actionError: 'İşlem başarısız oldu',
+    updateBlocked: 'Güncelleme için daha yeni bir Billy sürümü gerekiyor',
+    deprecatedHint: 'Bu ayrıştırıcı kullanımdan kaldırıldı.',
+    removedHint: 'Bu yüklü ayrıştırıcı artık uzak katalogda yer almıyor.',
+    customHint: 'Yerel olarak saklanan özel ayrıştırıcı.',
+    changelog: 'Değişiklikler',
+    verified: 'Doğrulanmış',
+    experimental: 'Deneysel',
+    experimentalHint:
+      'Bu ayrıştırıcı deneyseldir. Henüz tüm fatura biçimleriyle çalışmayabilir.',
+    verifiedHint: 'Billy ayrıştırıcı kataloğunun önerdiği doğrulanmış ayrıştırıcı.',
+    outdatedHint: 'Katalog artık bu ayrıştırıcıyı önermiyor.',
+    replacement: 'Önerilen alternatif',
+    installReplacement: 'Önerilen alternatifi yükle',
+    shareCommunity: 'Toplulukla paylaş',
+    publishTooLarge:
+      'Bu ayrıştırıcı tarayıcıdan paylaşılamayacak kadar büyük. Ayrıştırıcıyı dışa aktarın ve YAML dosyasını billy-parser gönderim süreci üzerinden iletin.',
+    publishHint:
+      'Yalnızca ayrıştırıcının üst verileri ve YAML içeriği paylaşılır. Faturalar, e-postalar ve ekler paylaşılmaz.',
+    communityFeedback: 'Topluluk geri bildirimi',
+    feedbackPrompt: 'Bu deneysel ayrıştırıcı faturanızda çalıştı mı?',
+    feedbackWorking: 'Çalıştı',
+    feedbackPartial: 'Kısmen çalıştı',
+    feedbackFailed: 'Çalışmadı',
+    feedbackHint:
+      'Geri bildirim yalnızca ayrıştırıcı kimliğini, sürümü, sonucu ve kuruluma özgü anonim bir parmak izini içerir.',
+    feedbackSourceUnknown:
+      'Ayrıştırıcının kaynak sürümü bilinmediği için geri bildirim gönderilemiyor. Önce ayrıştırıcıyı güncelleyin veya yeniden yükleyin.',
+    feedbackStats: '{working} çalıştı · {partial} kısmen çalıştı · {failed} çalışmadı',
+    newCustom: 'Yeni özel ayrıştırıcı',
+    editCustom: 'Ayrıştırıcıyı düzenle',
+    exportCustom: 'Dışa aktar',
+    customEditorTitle: 'Özel ayrıştırıcı düzenleyicisi',
+    customEditorNewTitle: 'Özel ayrıştırıcı oluştur',
+    customEditorHint:
+      'Burada yerel bir ayrıştırıcı oluşturabilir ve yönetebilirsiniz. YAML içeriği Billy ayrıştırıcı şemasına uygun olmalıdır.',
+    yamlSource: 'Ayrıştırıcının YAML içeriği',
+    testData: 'Test verileri (isteğe bağlı)',
+    testSender: 'Gönderen',
+    testSubject: 'Konu',
+    testEmail: 'E-posta metni',
+    validateTest: 'Doğrula / test et',
+    validating: 'Test ediliyor…',
+    yamlValid: 'YAML geçerli',
+    yamlInvalid: 'Geçersiz ayrıştırıcı',
+    testMatched: 'Eşleşme bulundu',
+    testNotMatched: 'Eşleşme bulunamadı',
+    detectionScore: 'Algılama puanı',
+    saveCustom: 'Özel ayrıştırıcıyı kaydet',
+    customSaved: 'Özel ayrıştırıcı kaydedildi.',
+    editorLoading: 'Ayrıştırıcı yükleniyor…',
+    customIdLocked:
+      'Mevcut bir özel ayrıştırıcıyı düzenlerken ayrıştırıcı kimliğini değiştiremezsiniz.',
   },
   it: {
     title: 'Gestione parser',
@@ -259,13 +392,12 @@ const TEXT = {
       'L’ID del parser non può essere cambiato durante la modifica di un parser custom esistente.',
   },
 }
-Object.assign(TEXT, BILLY_PARSER_EXTRA_TEXT)
 
 function languageOf(hass) {
   const raw =
     hass?.language || hass?.locale?.language || navigator.language || 'en'
   const language = String(raw).toLowerCase().split(/[-_]/)[0]
-  return ['en', 'it', 'es', 'fr', 'de', 'pt'].includes(language)
+  return ['en', 'it', 'es', 'fr', 'de', 'pt', 'tr'].includes(language)
     ? language
     : 'en'
 }
@@ -273,6 +405,15 @@ function languageOf(hass) {
 // Localized labels for the built-in Billy bill types, keyed by language then by
 // bill-type id. Unknown ids fall back to a title-cased version of the id.
 const BILL_TYPE_LABELS = {
+  tr: {
+    electricity: 'Elektrik',
+    gas: 'Doğal gaz',
+    water: 'Su',
+    internet: 'İnternet',
+    mobile: 'Cep telefonu',
+    phone: 'Telefon',
+    insurance: 'Sigorta',
+  },
   en: {
     electricity: 'Electricity',
     gas: 'Gas',
@@ -329,10 +470,119 @@ const BILL_TYPE_LABELS = {
   },
 }
 
+// The parser API returns stable operation codes but plain-text validation
+// details. Translate known messages for display only; keep field names, IDs,
+// YAML locations and unrecognized third-party diagnostics intact.
+const TR_PARSER_ERRORS = {
+  not_configured: 'Billy henüz yapılandırılmadı.',
+  unauthorized: 'Bu işlem için yönetici yetkisi gerekiyor.',
+  catalog_error: 'Ayrıştırıcı kataloğu yenilenemedi.',
+  install_error: 'Ayrıştırıcı yüklenemedi.',
+  uninstall_error: 'Ayrıştırıcı kaldırılamadı.',
+  configure_error: 'Ayrıştırıcı ayarları kaydedilemedi.',
+  custom_parser_error: 'Özel ayrıştırıcı işlemi tamamlanamadı.',
+  test_error: 'Ayrıştırıcı test edilemedi.',
+  feedback_error: 'Geri bildirim gönderilemedi.',
+  source_error: 'IMAP kaynakları güncellenemedi.',
+  import_error: 'İçe aktarma işlemi tamamlanamadı.',
+}
+
+const TR_OUTCOMES = {
+  ignored: 'Yok sayıldı', duplicate: 'Yinelenen kayıt', pending: 'Bekliyor',
+  imported: 'İçe aktarıldı', rejected: 'Reddedildi', error: 'Hata',
+  unknown: TEXT.tr.unknown,
+}
+
+const TR_DETAILS = {
+  'Parser YAML is too large': 'Ayrıştırıcının YAML içeriği çok büyük.',
+  'Parser root must be an object': 'Ayrıştırıcının kök öğesi bir nesne olmalıdır.',
+  'Only parser schema 1 is supported': 'Yalnızca 1. sürüm ayrıştırıcı şeması destekleniyor.',
+  'Invalid parser id': 'Geçersiz ayrıştırıcı kimliği.',
+  'Parser version must be a positive integer': 'Ayrıştırıcı sürümü pozitif bir tam sayı olmalıdır.',
+  'prefilter.email must restrict sender or subject before content is fetched':
+    'İçerik alınmadan önce prefilter.email ile gönderen veya konu sınırlandırılmalıdır.',
+  'detection.threshold must be a positive integer': 'detection.threshold pozitif bir tam sayı olmalıdır.',
+  'Too many detection rules': 'Çok fazla algılama kuralı var.',
+  'Unsupported detection source': 'Algılama kaynağı desteklenmiyor.',
+  'Each detection rule needs exactly one operator': 'Her algılama kuralında tek bir işleç olmalıdır.',
+  'Detection weight must be between 1 and 100': 'Algılama ağırlığı 1 ile 100 arasında olmalıdır.',
+  'Invalid attachment document': 'Geçersiz ek belgesi.',
+  'Attachment document id is required': 'Ek belgesinin kimliği gereklidir.',
+  'Unsupported document extractor': 'Belge çıkarıcı desteklenmiyor.',
+  'Regex is empty or too large': 'Düzenli ifade boş veya çok uzun.',
+  'date_range requires named start and end groups': 'date_range için start ve end adlı gruplar gereklidir.',
+  'Amount outside the allowed range': 'Tutar izin verilen aralığın dışında.',
+  'Consumption cannot be negative': 'Tüketim negatif olamaz.',
+  'Billing period start is after period end': 'Fatura dönemi başlangıcı bitişinden sonra olamaz.',
+  'Custom parser ID cannot be changed while editing': TEXT.tr.customIdLocked,
+  'An official parser with this ID is installed; uninstall it before saving the custom parser':
+    'Bu kimliğe sahip resmî bir ayrıştırıcı yüklü. Özel ayrıştırıcıyı kaydetmeden önce onu kaldırın.',
+  'Parser ID does not match its stored identity': 'Ayrıştırıcı kimliği kayıtlı kimlikle eşleşmiyor.',
+  'Custom parser not found': 'Özel ayrıştırıcı bulunamadı.',
+  'Parser is not installed': 'Ayrıştırıcı yüklü değil.',
+  'Parser not found in the remote catalog': 'Ayrıştırıcı uzak katalogda bulunamadı.',
+  'This parser requires a newer Billy version': 'Bu ayrıştırıcı için daha yeni bir Billy sürümü gerekiyor.',
+  'Billy bill type does not exist': 'Billy fatura türü bulunamadı.',
+  [TEXT.en.feedbackSourceUnknown]: TEXT.tr.feedbackSourceUnknown,
+  'IMAP event is missing entry_id or uid': 'IMAP olayında entry_id veya uid eksik.',
+  'This IMAP message already failed during the current Billy runtime; use Retry or reload the integration':
+    'Bu IMAP iletisi mevcut Billy oturumunda işlenemedi. Yeniden deneyin veya entegrasyonu yeniden yükleyin.',
+}
+
+const TR_DETAIL_PATTERNS = [
+  [/^Invalid YAML: /, 'Geçersiz YAML: '],
+  [/^Invalid (?:parser )?regular expression: /, 'Geçersiz düzenli ifade: '],
+  [/^([\w.]+) is required$/, '$1 gereklidir.'],
+  [/^([\w.]+) cannot be empty$/, '$1 boş olamaz.'],
+  [/^Duplicate document id: /, 'Yinelenen belge kimliği: '],
+  [/^Field (.+) must be an object$/, '$1 alanı bir nesne olmalıdır.'],
+  [/^Field (.+) needs value or candidates$/, '$1 alanı için value veya candidates gereklidir.'],
+  [/^Field (.+) has too many candidates$/, '$1 alanında çok fazla aday var.'],
+  [/^Invalid candidate in (.+)$/, '$1 alanında geçersiz aday var.'],
+  [/^Candidate source missing in (.+)$/, '$1 alanında aday kaynağı eksik.'],
+  [/^Candidate source (.+) in (.+) is not a declared document$/, '$2 alanındaki $1 kaynağı tanımlı bir belge değil.'],
+  [/^Unsupported transform in (.+)$/, '$1 alanındaki dönüşüm desteklenmiyor.'],
+  [/^Required field '(.+)' was not found$/, 'Zorunlu alan bulunamadı: $1'],
+  [/^Unsupported transform /, 'Desteklenmeyen dönüşüm: '],
+  [/^Invalid date /, 'Geçersiz tarih: '],
+  [/^Unsupported date /, 'Desteklenmeyen tarih: '],
+  [/^Invalid decimal /, 'Geçersiz ondalık sayı: '],
+  [/^Unexpected error: /, 'Beklenmeyen hata: '],
+  [/^Required attachment '(.+)' was not found; available parts: /, 'Gerekli ek bulunamadı: $1. Mevcut bölümler: '],
+  [/^IMAP source '(.+)' is not enabled in Billy; selected sources: /, 'IMAP kaynağı Billy’de etkin değil: $1. Seçili kaynaklar: '],
+  [/^No enabled Billy parser matched the email prefilter; enabled parsers: /, 'E-posta ön filtresiyle eşleşen etkin Billy ayrıştırıcısı yok. Etkin ayrıştırıcılar: '],
+  [/^This IMAP message is already stored as (\w+); /, (_, status) => `Bu IMAP iletisi zaten kayıtlı (${TR_OUTCOMES[status] || status}); `],
+  [/^Parser '(.+)' matched the email prefilter but detection scored /, '$1 e-posta ön filtresiyle eşleşti ancak algılama puanı yetersiz: '],
+  [/^Parser '(.+)' detection dropped below threshold after document loading /, 'Belgeler yüklendikten sonra $1 algılama puanı eşiğin altına düştü '],
+  [/^Parser '(.+)' produced a bill already known to Billy$/, '$1 tarafından oluşturulan fatura Billy’de zaten kayıtlı.'],
+  [/^Parser '(.+)' created import candidate (.+)$/, '$1 içe aktarma adayı oluşturdu: $2'],
+  [/^Parser '(.+)' automatically imported candidate (.+)$/, '$1 adayı otomatik olarak içe aktardı: $2'],
+]
+
+function turkishDetail(message) {
+  if (Object.hasOwn(TR_DETAILS, message)) return TR_DETAILS[message]
+  if (/^(IMAP source |No enabled Billy parser |Required attachment )/.test(message)) {
+    message = message.replace(/: none$/, ': yok')
+  }
+  if (message.startsWith("Parser '")) {
+    message = message.replace('; full IMAP fetch failed: ', '; IMAP iletisinin tamamı alınamadı: ')
+  }
+  for (const [pattern, replacement] of TR_DETAIL_PATTERNS) {
+    if (pattern.test(message)) return message.replace(pattern, replacement)
+  }
+  return message
+}
+
 // Resolve a websocket/runtime error to a localized message via its stable code,
 // falling back to the English message the backend sends with it.
 function errorText(hass, error) {
   const code = error?.code
+  if (languageOf(hass) === 'tr') {
+    const message = String(error?.message || error)
+    const detail = turkishDetail(message)
+    if (detail !== message) return detail
+    return TR_PARSER_ERRORS[code] || BILLY_ERROR_TEXT.tr?.[code] || message
+  }
   if (code) {
     const table = BILLY_ERROR_TEXT[languageOf(hass)] || BILLY_ERROR_TEXT.en || {}
     if (table[code]) return table[code]
@@ -482,7 +732,9 @@ class BillyParserManagerPanel extends HTMLElement {
   }
 
   _filteredRows() {
-    const search = this._search.trim().toLowerCase()
+    const locale = languageOf(this._hass) === 'tr' ? 'tr' : undefined
+    const normalize = (value) => String(value || '').toLocaleLowerCase(locale)
+    const search = normalize(this._search.trim())
     const rows = this._rows().filter((row) => {
       if (
         this._country !== 'all' &&
@@ -506,16 +758,12 @@ class BillyParserManagerPanel extends HTMLElement {
       )
         return false
       if (!search) return true
-      return [row.name, row.provider, row.id, row.bill_type, row.country].some(
-        (value) =>
-          String(value || '')
-            .toLowerCase()
-            .includes(search),
-      )
+      return [row.name, row.provider, row.id, row.bill_type, row.country,
+        this._billTypeLabel(row.bill_type)].some((value) => normalize(value).includes(search))
     })
 
     const compareText = (a, b) =>
-      String(a || '').localeCompare(String(b || ''), undefined, {
+      String(a || '').localeCompare(String(b || ''), locale, {
         sensitivity: 'base',
       })
     rows.sort((a, b) => {
@@ -529,7 +777,7 @@ class BillyParserManagerPanel extends HTMLElement {
         return compareText(a.provider || a.name, b.provider || b.name)
       if (this._sort === 'type') {
         return (
-          compareText(a.bill_type, b.bill_type) ||
+          compareText(this._billTypeLabel(a.bill_type), this._billTypeLabel(b.bill_type)) ||
           compareText(a.provider || a.name, b.provider || b.name)
         )
       }
@@ -570,6 +818,13 @@ class BillyParserManagerPanel extends HTMLElement {
     )
   }
 
+  _categoryLabel(category) {
+    const name = languageOf(this._hass) === 'tr'
+      ? billyCategoryLabel(this._hass, category)
+      : category.name
+    return category.enabled === false ? `${name} · ${this._t('disabled')}` : name
+  }
+
   _statusLabel(row) {
     if (row.status === 'outdated') return this._t('outdated')
     if (row.status === 'installed') return this._t('installed')
@@ -587,6 +842,15 @@ class BillyParserManagerPanel extends HTMLElement {
     if (value === 'verified') return this._t('verified')
     if (value === 'outdated') return this._t('catalogOutdated')
     return this._t('custom')
+  }
+
+  _diagnosticLabel(outcome) {
+    if (!outcome) return this._t('unknown')
+    return languageOf(this._hass) === 'tr' ? TR_OUTCOMES[outcome] || outcome : outcome
+  }
+
+  _detail(message) {
+    return languageOf(this._hass) === 'tr' ? turkishDetail(message) : message
   }
 
   _renderRow(row) {
@@ -617,7 +881,7 @@ class BillyParserManagerPanel extends HTMLElement {
     }
     if (row.status === 'removed') hint = this._t('removedHint')
     if (row.status === 'custom') hint = this._t('customHint')
-    if (row.load_error) hint = esc(row.load_error)
+    if (row.load_error) hint = esc(this._detail(row.load_error))
 
     let actions = ''
     if (row.source === 'custom') {
@@ -694,7 +958,7 @@ class BillyParserManagerPanel extends HTMLElement {
               ${badges}
             </div>
             <div class="parser-name">${esc(row.name || row.id)}</div>
-            <div class="meta">${esc(row.id)} · ${esc(row.bill_type || '—')} · ${versionLine}</div>
+            <div class="meta">${esc(row.id)} · ${esc(this._billTypeLabel(row.bill_type) || '—')} · ${versionLine}</div>
             ${hint ? `<div class="hint">${hint}</div>` : ''}
             ${feedbackUnavailable ? `<div class="hint feedback-unavailable">${esc(feedbackUnavailable)}</div>` : ''}
             ${feedbackLine ? `<div class="hint"><strong>${this._t('communityFeedback')}:</strong> ${esc(feedbackLine)}</div>` : ''}
@@ -769,14 +1033,14 @@ class BillyParserManagerPanel extends HTMLElement {
         <section class="summary">
           <strong>${esc(counts.total ?? this._rows().length)} ${this._t('parsers')}</strong>
           <span class="${Number(counts.outdated || 0) > 0 ? 'summary-alert' : ''}">${esc(counts.outdated || 0)} ${this._t('updateCount')}</span>
-          <span>${this._t('catalogUpdated')}: ${updatedAt ? esc(new Date(updatedAt).toLocaleString()) : this._t('never')}</span>
+          <span>${this._t('catalogUpdated')}: ${updatedAt ? esc(new Date(updatedAt).toLocaleString(languageOf(this._hass) === 'tr' ? 'tr-TR' : undefined)) : this._t('never')}</span>
         </section>
 
         ${this._data?.catalog?.refresh_error ? `<div class="warning-box">⚠ ${esc(this._t('catalogCacheWarning'))}</div>` : ''}
         ${this._data?.catalog?.catalog_unavailable ? `<div class="diagnostic-box">${esc(this._t('catalogUnavailable', { country: this._data.catalog.country }))}</div>` : ''}
         ${
           this._data?.diagnostic
-            ? `<div class="diagnostic-box"><strong>${esc(this._t('lastIngestion'))}</strong><span>${esc(`${this._data.diagnostic.outcome || 'unknown'} · UID ${this._data.diagnostic.uid || '—'} · ${this._data.diagnostic.subject || '—'}`)}</span><small>${esc(this._data.diagnostic.detail || '')}</small></div>`
+            ? `<div class="diagnostic-box"><strong>${esc(this._t('lastIngestion'))}</strong><span>${esc(`${this._diagnosticLabel(this._data.diagnostic.outcome)} · UID ${this._data.diagnostic.uid || '—'} · ${this._data.diagnostic.subject || '—'}`)}</span><small>${esc(this._detail(this._data.diagnostic.detail || ''))}</small></div>`
             : ''
         }
 
@@ -814,7 +1078,7 @@ class BillyParserManagerPanel extends HTMLElement {
         </section>
 
         ${this._error ? `<div class="error-box">${esc(this._error)}</div>` : ''}
-        ${this._loading ? '<div class="loading">Loading…</div>' : ''}
+        ${this._loading ? `<div class="loading">${this._t('loading')}</div>` : ''}
         <section class="list">
           ${rows.length ? rows.map((row) => this._renderRow(row)).join('') : `<div class="empty">${this._t('noResults')}</div>`}
         </section>
@@ -967,15 +1231,22 @@ class BillyParserManagerPanel extends HTMLElement {
 
   _defaultCustomTemplate() {
     const version = this._billyVersion()
+    // Only new drafts use this example. Existing YAML is loaded verbatim.
+    const turkish = languageOf(this._hass) === 'tr'
+    const provider = turkish ? 'Sağlayıcı' : 'Provider'
+    const subject = turkish ? 'fatura' : 'bolletta'
+    const amountPattern = turkish
+      ? String.raw`(?i)(?:ödenecek\s+tutar|toplam|tutar)[:\s]+₺?\s*(?P<value>[0-9.,]+)\s*(?:TL|TRY|₺)?`
+      : String.raw`(?i)(?:totale|importo)\s*(?:da\s+pagare)?[:\s]+(?P<value>[0-9.,]+)\s*€`
     return `schema: 1
 id: it.provider.internet
 version: 1
 
 metadata:
-  name: Provider - Internet
-  country: IT
-  language: it
-  provider: Provider
+  name: ${provider} - ${turkish ? 'İnternet' : 'Internet'}
+  country: ${turkish ? 'TR' : 'IT'}
+  language: ${turkish ? 'tr' : 'it'}
+  provider: ${provider}
   bill_type: internet
   min_billy_version: ${version}
   status: experimental
@@ -984,13 +1255,13 @@ metadata:
 prefilter:
   email:
     subject_contains:
-      - bolletta
+      - ${subject}
 
 detection:
   threshold: 60
   rules:
     - source: email.subject
-      contains: bolletta
+      contains: ${subject}
       weight: 60
 
 documents:
@@ -999,22 +1270,22 @@ documents:
 
 fields:
   provider:
-    value: Provider
+    value: ${provider}
 
   bill_type:
     value: internet
 
   currency:
-    value: EUR
+    value: ${turkish ? 'TRY' : 'EUR'}
 
   amount:
     required: true
     candidates:
       - source: email
-        regex: '(?i)(?:totale|importo)\s*(?:da\s+pagare)?[:\s]+(?P<value>[0-9.,]+)\s*€'
+        regex: '${amountPattern}'
     transform:
       type: decimal
-      locale: it_IT
+      locale: ${turkish ? 'tr_TR' : 'it_IT'}
 `
   }
 
@@ -1079,7 +1350,7 @@ fields:
       .map(
         (category) => `
       <option value="${esc(category.id)}" ${String(category.id) === String(editor.categoryId) ? 'selected' : ''}>
-        ${esc(category.name)}${category.enabled === false ? ' · disabled' : ''}
+        ${esc(this._categoryLabel(category))}
       </option>`,
       )
       .join('')
@@ -1099,7 +1370,7 @@ fields:
               <h2>${editor.originalId ? this._t('customEditorTitle') : this._t('customEditorNewTitle')}</h2>
               <p>${this._t('customEditorHint')}</p>
             </div>
-            <button id="custom-editor-close" class="icon-button">×</button>
+            <button id="custom-editor-close" class="icon-button" aria-label="${esc(this._t('close'))}">×</button>
           </div>
           ${
             editor.loading
@@ -1123,7 +1394,7 @@ fields:
                 <p class="field-help">${this._t('autopayScheduledHelp')}</p>
                 <label class="modal-field"><span>${this._t('autopayPaymentDate')}</span><select id="custom-autopay-date" ${!editor.autopay || editor.autopayScheduled ? 'disabled' : ''}><option value="due_date" ${editor.autopayPaymentDate === 'due_date' ? 'selected' : ''}>${this._t('dueDate')}</option><option value="issue_date" ${editor.autopayPaymentDate === 'issue_date' ? 'selected' : ''}>${this._t('issueDate')}</option><option value="import_date" ${editor.autopayPaymentDate === 'import_date' ? 'selected' : ''}>${this._t('importDate')}</option></select></label>
                 <h3>${this._t('testData')}</h3>
-                <label class="modal-field"><span>${this._t('testSender')}</span><input id="custom-test-sender" type="text" value="${esc(editor.sender)}" placeholder="billing@example.com"></label>
+                <label class="modal-field"><span>${this._t('testSender')}</span><input id="custom-test-sender" type="text" value="${esc(editor.sender)}" placeholder="${languageOf(this._hass) === 'tr' ? 'fatura@example.com' : 'billing@example.com'}"></label>
                 <label class="modal-field"><span>${this._t('testSubject')}</span><input id="custom-test-subject" type="text" value="${esc(editor.subject)}"></label>
                 <label class="modal-field"><span>${this._t('testEmail')}</span><textarea id="custom-test-email" class="test-email">${esc(editor.emailText)}</textarea></label>
                 <button id="custom-editor-test" class="secondary" ${editor.testing ? 'disabled' : ''}>${editor.testing ? this._t('validating') : this._t('validateTest')}</button>
@@ -1433,7 +1704,7 @@ fields:
       .map(
         (category) => `
       <option value="${esc(category.id)}" ${String(category.id) === String(dialog.categoryId) ? 'selected' : ''}>
-        ${esc(category.name)}${category.enabled === false ? ' · disabled' : ''}
+        ${esc(this._categoryLabel(category))}
       </option>`,
       )
       .join('')
@@ -1442,7 +1713,7 @@ fields:
         <div class="modal" role="dialog" aria-modal="true">
           <div class="modal-head">
             <div><h2>${title}</h2><p>${esc(dialog.row.provider || dialog.row.name)} · ${esc(dialog.row.id)}</p></div>
-            <button id="dialog-close" class="icon-button">×</button>
+            <button id="dialog-close" class="icon-button" aria-label="${esc(this._t('close'))}">×</button>
           </div>
           <label class="modal-field"><span>${this._t('category')}</span><select id="dialog-category">${options}</select></label>
           <label class="modal-field"><span>${this._t('defaultPayer')}</span><select id="dialog-payer"><option value="">${this._t('noDefaultPayer')}</option>${payers.map((payer) => `<option value="${esc(payer.id)}" ${String(payer.id) === String(dialog.defaultPayerId) ? 'selected' : ''}>${esc(payer.name)}</option>`).join('')}</select></label>

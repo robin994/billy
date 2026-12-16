@@ -5,10 +5,11 @@ const { test } = require('node:test')
 const { JSDOM } = require('jsdom')
 
 const frontend = path.join(__dirname, '../../custom_components/bill_tracker/frontend')
-const translations = fs.readFileSync(path.join(frontend, 'billy-extra-i18n.js'), 'utf8')
-  .replace(/^export /gm, '')
+const translations = ['bill-tracker-i18n.js', 'billy-extra-i18n.js']
+  .map(name => fs.readFileSync(path.join(frontend, name), 'utf8').replace(/^export /gm, ''))
+  .join('\n')
 const source = fs.readFileSync(path.join(frontend, 'billy-parser-manager.js'), 'utf8')
-  .replace(/^import\s*\{[\s\S]*?\}\s*from\s*'[^']+'\s*/, '')
+  .replace(/^import\s*\{[\s\S]*?\}\s*from\s*'[^']+'\s*/gm, '')
 const original = 'schema: 1\nid: gr.protergia.electricity\nversion: 1\n'
 const row = { id: 'gr.protergia.electricity', category_id: 'electricity', enabled: true }
 const draft = {
@@ -72,6 +73,24 @@ function fixture(t, handler = () => undefined) {
   })
   return { panel, hass, calls, field, edit, fill, assertDraft }
 }
+
+test('Turkish parser selectors translate stored defaults but preserve custom labels and IDs', async t => {
+  const f = fixture(t)
+  f.hass.language = 'tr-TR'
+  f.panel._billData.categories = [
+    { id: 'electricity', name: 'Elettricità' },
+    { id: 'water', name: 'Garden', enabled: false },
+    { id: 'custom', name: 'Elettricità' },
+  ]
+  const options = id => Array.from(f.field(id).options, option => [option.value, option.text])
+  const expected = [
+    ['electricity', 'Elektrik'], ['water', 'Garden · devre dışı'], ['custom', 'Elettricità'],
+  ]
+  f.panel._openDialog(row, 'install')
+  assert.deepEqual(options('dialog-category'), expected)
+  await f.panel._openCustomEditor()
+  assert.deepEqual(options('custom-category'), expected)
+})
 
 test('missing country catalog is informational and does not trigger repeated refreshes', async t => {
   const catalog = {

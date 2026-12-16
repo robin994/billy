@@ -33,6 +33,40 @@ const HISTORY_TEXT = {
     error: 'Error',
     retry: 'Retry',
   },
+  tr: {
+    title: 'Geri ödeme geçmişi',
+    help: 'Tamamlanan ve bekleyen geri ödemeleri, kayıt tarihlerini ve her transfere dahil olan kalemleri inceleyin.',
+    all: 'Tüm geri ödemeler',
+    completed: 'Tamamlandı',
+    pending: 'Bekliyor',
+    allPayers: 'Tüm ödeyenler',
+    allYears: 'Tüm yıllar',
+    house: 'Ev',
+    allHouses: 'Tüm evler',
+    mixedHouseNote: 'Birden fazla evi kapsayan eski geri ödemelerde kalem tutarları kaydedilmemişse tutar evlere doğru şekilde dağıtılamaz. Bilinmeyen tutarlar gösterilen toplamlara dahil edilmez.',
+    undoAllHouses: 'Bu geri ödeme başka evlere ait kalemler de içeriyor. İşlemin tamamını geri almak için “Tüm evler” seçeneğini seçin.',
+    completedCount: 'Tamamlanan geri ödemeler',
+    completedTotal: 'Geri ödenen toplam tutar',
+    pendingTotal: 'Bekleyen tutar',
+    notDone: 'Henüz tamamlanmadı',
+    dateUnknown: 'Tamamlanma tarihi bilinmiyor',
+    items: 'Kalemler',
+    open: 'Ayrıntıları aç',
+    empty: 'Seçilen filtrelere uyan geri ödeme yok.',
+    details: 'Geri ödeme ayrıntıları',
+    status: 'Durum',
+    when: 'Tarih',
+    amount: 'Tutar',
+    bill: 'Fatura',
+    recurring: 'Düzenli gider',
+    legacy: 'Bu eski geri ödemeye hangi kalemlerin dahil olduğu biliniyor ancak her kalem için geri ödenen tutar ayrı ayrı kaydedilmemiş.',
+    unavailable: 'Orijinal kalem ayrıntılarına artık ulaşılamıyor.',
+    undo: 'Geri ödemeyi geri al',
+    cancel: 'Kapat',
+    loading: 'Yükleniyor…',
+    error: 'Hata',
+    retry: 'Yeniden dene',
+  },
   it: {
     title: 'Storico rimborsi',
     help: 'Consulta rimborsi completati e ancora pendenti, quando sono stati registrati e quali voci comprende ogni trasferimento.',
@@ -72,12 +106,13 @@ const HISTORY_TEXT = {
 function historyLanguage(hass) {
   const raw =
     hass?.language || hass?.locale?.language || navigator.language || 'en'
-  return String(raw).toLowerCase().split(/[-_]/)[0] === 'it' ? 'it' : 'en'
+  const language = String(raw).toLowerCase().split(/[-_]/)[0]
+  return HISTORY_TEXT[language] ? language : 'en'
 }
 
 function ht(hass, key) {
   const language = historyLanguage(hass)
-  return HISTORY_TEXT[language]?.[key] ?? HISTORY_TEXT.en[key] ?? key
+  return HISTORY_TEXT[language][key] ?? (language === 'tr' ? key : HISTORY_TEXT.en[key] ?? key)
 }
 
 function historyLocale(hass) {
@@ -111,6 +146,7 @@ class BillyReimbursementHistory extends HTMLElement {
   }
 
   set hass(value) {
+    const previousLanguage = historyLanguage(this._hass)
     const previousConnection = this._hass?.connection
     const connectionChanged =
       previousConnection && previousConnection !== value?.connection
@@ -123,6 +159,7 @@ class BillyReimbursementHistory extends HTMLElement {
       this._subscribe()
     }
     if (firstAssignment || connectionChanged || !this._data) this._load()
+    else if (previousLanguage !== historyLanguage(value)) this._render()
   }
 
   get hass() {

@@ -199,6 +199,24 @@ test('issue #30: schedule labels are translated and account IDs are accessible',
   }
 })
 
+test('Turkish account edits preserve a custom type matching a translated suggestion', async t => {
+  const ctx = mount('en')
+  t.after(() => ctx.dom.window.close())
+  await createAccount(ctx, 'Wallet', 'Nakit')
+  ctx.hass.language = 'tr-TR'
+  ctx.element.data = ctx.data
+  const root = ctx.element.shadowRoot
+  root.querySelector('[data-edit-account]').click()
+  const form = root.querySelector('#accounts-modal form')
+  assert.equal(form.elements.account_type.value, 'Nakit')
+  form.elements.name.value = 'Cüzdan'
+  await submit(ctx.dom, form)
+  assert.equal(ctx.calls.at(-1).account_type, 'Nakit')
+
+  const cash = await createAccount(ctx, 'Cash', 'Nakit')
+  assert.equal(cash.account_type, 'cash')
+})
+
 test('Accounts require a payer and the owner can be changed', async (t) => {
   const ctx = mount()
   t.after(() => ctx.dom.window.close())

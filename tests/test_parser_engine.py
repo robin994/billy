@@ -11,6 +11,15 @@ from parser.models import DocumentBundle, MailEnvelope  # noqa: E402
 from parser.validator import validate_parser  # noqa: E402
 
 
+def test_turkish_invoice_dates_and_decimal_separators():
+    engine = ParserEngine()
+    assert engine._date("15 Ağustos 2026", "tr_TR", None) == "2026-08-15"
+    assert engine._date("2 Şub. 26", "tr-TR", None) == "2026-02-02"
+    assert engine._decimal("1.234,56 TL", "tr_TR") == 1234.56
+    assert engine._decimal("₺ 1.234", "tr-TR") == 1234
+    assert engine._decimal("1.234", "en") == 1.234
+
+
 def _parser():
     return yaml.safe_load(
         """

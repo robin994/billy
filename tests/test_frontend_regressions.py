@@ -448,9 +448,9 @@ def test_new_billy_frontends_support_all_shipped_languages():
     assert "BILLY_PARSER_EXTRA_TEXT" in parser
     assert "billy-extra-i18n.js?v=0.22.0-r1" in panel
     assert "billy-extra-i18n.js?v=0.22.0-r1" in parser
-    assert "['en', 'it', 'es', 'fr', 'de', 'pt']" in panel
-    assert "['en', 'it', 'es', 'fr', 'de', 'pt']" in parser
-    for language in ("es", "fr", "de", "pt"):
+    assert "['en', 'it', 'es', 'fr', 'de', 'pt', 'tr']" in panel
+    assert "['en', 'it', 'es', 'fr', 'de', 'pt', 'tr']" in parser
+    for language in ("es", "fr", "de", "pt", "tr"):
         assert f"  {language}: {{" in extra
         assert f"  {language}: [" in widgets
         assert f"  {language}: {{" in bootstrap
@@ -791,7 +791,7 @@ def test_recurring_frequency_labels_cover_all_languages_with_a_fallback():
     )
     assert block, "RECURRING_FREQUENCY_LABELS table is missing"
     table = block.group(0)
-    for language in ("en", "it", "es", "fr", "de", "pt"):
+    for language in ("en", "it", "es", "fr", "de", "pt", "tr"):
         assert f"  {language}: {{" in table
         assert f"other:" in table
     # the per-language if/else chain must be gone (it returned undefined for
@@ -805,7 +805,8 @@ def test_parser_manager_bill_type_labels_cover_all_languages():
     block = re.search(r"const BILL_TYPE_LABELS = \{.*?\n\}", parser, re.DOTALL)
     assert block, "BILL_TYPE_LABELS table is missing"
     table = block.group(0)
-    for language in ("en", "it", "es", "fr", "de", "pt"):
+    languages = ("en", "it", "es", "fr", "de", "pt", "tr")
+    for language in languages:
         assert f"  {language}: {{" in table
     for bill_type in ("electricity", "gas", "water", "internet", "mobile", "phone", "insurance"):
-        assert table.count(f"{bill_type}:") == 6
+        assert table.count(f"{bill_type}:") == len(languages)

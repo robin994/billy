@@ -79,6 +79,18 @@ test('issue #16: Accounts settings deep link and configure navigation remain on 
   assert.equal(panel.shadowRoot.getElementById('settings-panel')._section, 'accounts')
 })
 
+test('Turkish navigation follows the HA language and switches back to English', t => {
+  const { panel } = fixture(t)
+  for (const [language, bills, settings] of [
+    ['tr-TR', 'Faturalar', 'Ayarlar'], ['en', 'Bills', 'Settings'], ['tr', 'Faturalar', 'Ayarlar'],
+  ]) {
+    panel._hass = { language }
+    panel._updateLabels()
+    assert.equal(panel.shadowRoot.querySelector('[data-view="bills"]').textContent, bills)
+    assert.equal(panel.shadowRoot.querySelector('[data-view="settings"]').textContent, settings)
+  }
+})
+
 test('issue #16: six languages expose account and recurring navigation labels', t => {
   const { panel } = fixture(t)
   for (const [language, labels] of [
