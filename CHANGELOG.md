@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.23.0
+
+Released: 2026-12-16.
+
+- Add Turkish (`tr`, including `tr-TR`) across the sidebar panel, Lovelace
+  cards, Home Assistant configuration forms, parser manager, error messages and
+  PDF/XLSX reports, contributed by
+  [yaselgirgin](https://github.com/yaselgirgin) in
+  [#32](https://github.com/robin994/billy/pull/32).
+- Preserve Turkish characters in PDF exports, and support Turkish month names
+  and number formats in parsers that declare a Turkish locale. CSV exports keep
+  their machine-readable values.
+- Make labels that were fixed in Italian or English translatable, such as PDF
+  archive maintenance and export and document errors; other languages without a
+  translation show English. The parser manager shows bill type names instead of
+  IDs, and percentages and decimals in the legacy card follow the locale.
+- With Home Assistant set to Turkish, liquidity sensors have Turkish names, so
+  new installations may get entity IDs other than
+  `sensor.billy_liquidity_total`.
+- The breakdown widget groups amounts by bill type or recurring expense instead
+  of display name, so items that share a name stay separate.
+- Refresh card and account texts when the Home Assistant language changes.
+
 ## 0.22.0
 
 Released: 2026-12-04.
