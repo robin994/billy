@@ -12,6 +12,7 @@ vm.runInContext(source + '\nglobalThis.label = billyCategoryLabel', context)
 
 for (const [language, expected] of [
   ['en', 'Electricity'], ['it', 'Elettricità'], ['de', 'Strom'],
+  ['tr', 'Elektrik'], ['tr-TR', 'Elektrik'],
 ]) {
   test(`default bill type follows ${language} locale`, () => {
     assert.equal(context.label({ language }, { id: 'electricity', name: 'Elettricità' }), expected)

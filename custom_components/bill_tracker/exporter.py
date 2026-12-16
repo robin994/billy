@@ -15,7 +15,7 @@ from html import escape as xml_escape
 from typing import Any, Iterable
 
 from .errors import billy_error
-from .localization import category_label, report_labels
+from .localization import category_label, normalize_language, report_labels
 
 CSV_HEADERS = [
     "id",
@@ -368,10 +368,40 @@ def xlsx_bytes(rows: list[dict[str, Any]], category_lookup: dict[str, dict[str, 
     return out.getvalue()
 
 
-def recurring_xlsx_bytes(rows: list[dict[str, Any]], *, currency: str = "EUR") -> bytes:
-    table = [RECURRING_HEADERS]
+_TR_RECURRING_HEADERS = {
+    "id": "Kimlik", "name": "Ad", "kind": "Tür", "amount": "Tutar", "currency": "Para birimi",
+    "interval_months": "Sıklık (ay)", "start_date": "Başlangıç tarihi", "end_date": "Bitiş tarihi",
+    "active": "Etkin", "auto_renew": "Otomatik yenileme", "renewal_interval_months": "Yenileme aralığı (ay)",
+    "installment_count": "Taksit sayısı", "provider": "Sağlayıcı", "contract": "Sözleşme",
+    "payer": "Ödeyen", "split": "Paylaşım", "next_due_date": "Sıradaki ödeme tarihi",
+    "next_renewal_date": "Sonraki yenileme tarihi", "monthly_equivalent": "Aylık karşılığı",
+    "remaining_installments": "Kalan taksit sayısı", "remaining_amount": "Kalan tutar",
+    "reimbursement_status": "Geri ödeme durumu", "note": "Not",
+}
+
+
+def _recurring_report_row(item: dict[str, Any], currency: str, turkish: bool) -> dict[str, Any]:
+    """Localize display fields only; leave machine-readable CSV exports unchanged."""
+    row = recurring_to_export_row(item, currency=currency)
+    if turkish:
+        row["kind"] = {
+            "subscription": "Abonelik", "mortgage": "Konut kredisi",
+            "installment": "Taksit", "recurring": "Düzenli gider",
+        }.get(row["kind"], row["kind"])
+        row["reimbursement_status"] = {
+            "none": "Geri ödeme yok", "pending": "Bekliyor", "partial": "Kısmen ödendi", "done": "Tamamlandı",
+        }.get(row["reimbursement_status"], row["reimbursement_status"])
+        for key in ("active", "auto_renew"):
+            row[key] = "Evet" if row[key] == "true" else "Hayır"
+    return row
+
+
+def recurring_xlsx_bytes(rows: list[dict[str, Any]], *, currency: str = "EUR", language: str = "en") -> bytes:
+    turkish = normalize_language(language) == "tr"
+    sheet = "Düzenli giderler" if turkish else "Recurring"
+    table = [[_TR_RECURRING_HEADERS[key] for key in RECURRING_HEADERS] if turkish else RECURRING_HEADERS]
     for item in rows:
-        exported = recurring_to_export_row(item, currency=currency)
+        exported = _recurring_report_row(item, currency, turkish)
         table.append([exported[key] for key in RECURRING_HEADERS])
 
     out = io.BytesIO()
@@ -388,9 +418,9 @@ def recurring_xlsx_bytes(rows: list[dict[str, Any]], *, currency: str = "EUR") -
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
 <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
 </Relationships>''')
-        zf.writestr("xl/workbook.xml", '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+        zf.writestr("xl/workbook.xml", f'''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-<sheets><sheet name="Recurring" sheetId="1" r:id="rId1"/></sheets>
+<sheets><sheet name="{sheet}" sheetId="1" r:id="rId1"/></sheets>
 </workbook>''')
         zf.writestr("xl/_rels/workbook.xml.rels", '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
@@ -418,8 +448,16 @@ A4_W = 595.0
 A4_H = 842.0
 
 
+# Use six unused codes in the standard font for letters missing from WinAnsi.
+_PDF_TURKISH = str.maketrans("ĞğİıŞş", "\x01\x02\x03\x04\x05\x06")
+_PDF_ENCODING = (
+    b"<< /Type /Encoding /BaseEncoding /WinAnsiEncoding "
+    b"/Differences [1 /Gbreve /gbreve /Idotaccent /dotlessi /Scedilla /scedilla] >>"
+)
+
+
 def _pdf_escape(text: Any) -> bytes:
-    raw = str(text if text is not None else "").encode("cp1252", errors="replace")
+    raw = str(text if text is not None else "").translate(_PDF_TURKISH).encode("cp1252", errors="replace")
     return raw.replace(b"\\", b"\\\\").replace(b"(", b"\\(").replace(b")", b"\\)")
 
 
@@ -518,8 +556,8 @@ def _wrap(text: str, width: int) -> list[str]:
 
 def _build_pdf(contents: list[bytes]) -> bytes:
     objects: dict[int, bytes] = {
-        1: b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
-        2: b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
+        1: b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding " + _PDF_ENCODING + b" >>",
+        2: b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding " + _PDF_ENCODING + b" >>",
         4: b"<< /Type /Catalog /Pages 3 0 R >>",
     }
     page_ids = []
@@ -555,14 +593,17 @@ def _build_pdf(contents: list[bytes]) -> bytes:
 
 
 def recurring_pdf_bytes(rows: list[dict[str, Any]], *, currency: str = "EUR", language: str = "en") -> bytes:
-    title = "Spese ricorrenti" if str(language).lower().startswith("it") else "Recurring expenses"
+    lang = normalize_language(language)
+    turkish = lang == "tr"
+    title = {"tr": "Düzenli giderler", "it": "Spese ricorrenti"}.get(lang, "Recurring expenses")
     pages: list[bytes] = []
     current = bytearray()
     y = A4_H - 54
     current.extend(_pdf_text(42, y, title, 18, True))
     y -= 28
     if not rows:
-        current.extend(_pdf_text(42, y, "Nessuna spesa ricorrente" if str(language).lower().startswith("it") else "No recurring expenses", 10))
+        empty = {"tr": "Düzenli gider yok", "it": "Nessuna spesa ricorrente"}.get(lang, "No recurring expenses")
+        current.extend(_pdf_text(42, y, empty, 10))
         return _build_pdf([bytes(current)])
 
     for item in rows:
@@ -572,7 +613,7 @@ def recurring_pdf_bytes(rows: list[dict[str, Any]], *, currency: str = "EUR", la
             y = A4_H - 54
             current.extend(_pdf_text(42, y, title, 16, True))
             y -= 28
-        exported = recurring_to_export_row(item, currency=currency)
+        exported = _recurring_report_row(item, currency, turkish)
         current.extend(_pdf_text(42, y, exported["name"] or "-", 11, True))
         current.extend(_pdf_text(330, y, f"{exported['amount']} {exported['currency']}", 10, True))
         y -= 15
@@ -580,7 +621,7 @@ def recurring_pdf_bytes(rows: list[dict[str, Any]], *, currency: str = "EUR", la
             part
             for part in (
                 exported["kind"],
-                f"{exported['interval_months']}m",
+                f"{exported['interval_months']} ay" if turkish else f"{exported['interval_months']}m",
                 exported["provider"],
                 exported["payer"],
             )
@@ -588,10 +629,12 @@ def recurring_pdf_bytes(rows: list[dict[str, Any]], *, currency: str = "EUR", la
         )
         current.extend(_pdf_text(42, y, meta, 8))
         y -= 13
-        dates = f"{exported['start_date']} -> {exported['end_date'] or '-'} · next {exported['next_due_date'] or '-'}"
+        next_label = "Sonraki ödeme:" if turkish else "next"
+        dates = f"{exported['start_date']} -> {exported['end_date'] or '-'} · {next_label} {exported['next_due_date'] or '-'}"
         current.extend(_pdf_text(42, y, dates, 8))
         y -= 13
-        status = f"{exported['reimbursement_status']} · monthly {exported['monthly_equivalent']} {exported['currency']}"
+        monthly = "Aylık:" if turkish else "monthly"
+        status = f"{exported['reimbursement_status']} · {monthly} {exported['monthly_equivalent']} {exported['currency']}"
         current.extend(_pdf_text(42, y, status, 8))
         y -= 19
     pages.append(bytes(current))

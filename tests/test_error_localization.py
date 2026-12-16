@@ -46,9 +46,13 @@ def test_frontend_error_table_covers_the_websocket_error_codes():
     init = (COMPONENT / "__init__.py").read_text(encoding="utf-8")
     block = extra.split("BILLY_ERROR_TEXT")[1].split("\n}")[0]
     languages = re.findall(r"\n  ([a-z]{2}): \{", block)
-    assert set(languages) == {"en", "it", "es", "fr", "de", "pt"}
+    assert set(languages) == {"en", "it", "es", "fr", "de", "pt", "tr"}
 
-    english_keys = set(re.findall(r"\n    ([a-z0-9_]+): '", block.split("it: {")[0]))
+    def language_keys(language):
+        section = block.split(f"\n  {language}: {{", 1)[1].split("\n  }", 1)[0]
+        return set(re.findall(r"\n    ([a-z0-9_]+):\s*'", section))
+
+    english_keys = language_keys("en")
     # every non-parameterized code that the websocket layer can emit is translated
     codes = set(re.findall(r'send_error\(msg\["id"\], "([a-z0-9_]+)"', init))
     codes |= set(re.findall(r'_ws_error\(connection, msg, err, "([a-z0-9_]+)"', init))
@@ -56,7 +60,6 @@ def test_frontend_error_table_covers_the_websocket_error_codes():
     assert not missing, missing
 
     # each language defines exactly the same keys as English
-    for language in ("it", "es", "fr", "de", "pt"):
-        section = block.split(f"{language}: {{")[1]
-        keys = set(re.findall(r"\n    ([a-z0-9_]+): '", section.split("\n  }")[0]))
+    for language in ("it", "es", "fr", "de", "pt", "tr"):
+        keys = language_keys(language)
         assert keys == english_keys, (language, english_keys ^ keys)

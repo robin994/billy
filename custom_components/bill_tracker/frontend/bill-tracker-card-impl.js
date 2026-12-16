@@ -92,11 +92,13 @@ class BillTrackerCard extends HTMLElement {
 
   set hass(hass) {
     const first = !this._hass
+    const language = this._language()
     this._hass = hass
     if (first) {
       this._subscribeEvents()
       if (!this._data) this._load()
     }
+    if (language !== this._language()) this._render()
   }
 
   disconnectedCallback() {
@@ -234,6 +236,21 @@ class BillTrackerCard extends HTMLElement {
     } catch (_err) {
       return `${Math.round(Number(value || 0))} ${currency}`
     }
+  }
+
+  _decimal(value, digits) {
+    return Number(value).toLocaleString(this._locale(), {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    })
+  }
+
+  _percent(value, digits) {
+    return (value / 100).toLocaleString(this._locale(), {
+      style: 'percent',
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    })
   }
 
   _unitPrice(value, unit) {
@@ -441,9 +458,9 @@ class BillTrackerCard extends HTMLElement {
           parts.push(`<rect x="${bx}" y="${cursor}" width="${barW}" height="${h}" fill="${color}" class="stack-segment">
           <title>${this._monthNames()[row.month - 1]} ${
             row.year
-          } · ${this._escape(name)}: ${this._money(
+          } · ${this._escape(category ? this._categoryLabel(category) : name)}: ${this._money(
             value,
-          )} (${percentage.toFixed(1)}%)</title>
+          )} (${this._percent(percentage, 1)})</title>
         </rect>`)
         }
         return parts.join('')
@@ -467,12 +484,16 @@ class BillTrackerCard extends HTMLElement {
         const px = x(forecastOffset + idx)
         const py = y(row.total)
         const breakdown = Object.entries(row.categories || {})
-          .map(([name, amount]) => `${name}: ${this._money(amount)}`)
+          .map(([name, amount]) => {
+            const category = this._categoryByName(name)
+            const label = category ? this._categoryLabel(category) : name
+            return `${label}: ${this._money(amount)}`
+          })
           .join(' · ')
         return `<circle cx="${px}" cy="${py}" r="4" class="forecast-dot">
         <title>${this._monthNames()[row.month - 1]} ${
           row.year
-        }: stima ${this._money(row.total)}${
+        } · ${this._escape(this._t('forecast_total'))}: ${this._money(row.total)}${
           breakdown ? ` · ${this._escape(breakdown)}` : ''
         }</title>
       </circle>`
@@ -543,7 +564,7 @@ class BillTrackerCard extends HTMLElement {
 
   _periodText(item) {
     if (item?.period_start_date && item?.period_end_date) {
-      return `${this._date(item.period_start_date)} → ${this._date(item.period_end_date)}`
+      return `${this._formatDate(item.period_start_date)} → ${this._formatDate(item.period_end_date)}`
     }
     const start = this._monthValue(
       item.period_start_year,
@@ -578,9 +599,7 @@ class BillTrackerCard extends HTMLElement {
     return parts
       .map(
         (x) =>
-          `${x.name} ${Number(x.percentage).toFixed(
-            Number(x.percentage) % 1 ? 1 : 0,
-          )}%`,
+          `${x.name} ${this._percent(x.percentage, Number(x.percentage) % 1 ? 1 : 0)}`,
       )
       .join(' · ')
   }
@@ -1241,9 +1260,7 @@ class BillTrackerCard extends HTMLElement {
               <div class="savings-meta">${this._escape(
                 this._t('equivalent_saving', {
                   kind: this._t(saving >= 0 ? 'saving' : 'increase'),
-                  percent: Math.abs(
-                    Number(x.estimated_savings_percent || 0),
-                  ).toFixed(1),
+                  percent: this._decimal(Math.abs(x.estimated_savings_percent || 0), 1),
                   old_amount: this._money(x.old_avg_amount),
                   new_amount: this._money(x.new_avg_amount),
                   old_consumption: Number(
@@ -1259,7 +1276,7 @@ class BillTrackerCard extends HTMLElement {
                   unit: x.unit,
                   change: `${
                     Number(x.consumption_change_percent || 0) >= 0 ? '+' : ''
-                  }${Number(x.consumption_change_percent || 0).toFixed(1)}`,
+                  }${this._decimal(x.consumption_change_percent || 0, 1)}`,
                 }),
               )}</div>
             </div>`
@@ -2167,7 +2184,7 @@ class BillTrackerCard extends HTMLElement {
       (sum, input) => sum + (Number(input.value) || 0),
       0,
     )
-    label.textContent = this._t('split_total', { total: total.toFixed(2) })
+    label.textContent = this._t('split_total', { total: this._decimal(total, 2) })
     label.classList.toggle('bad', Math.abs(total - 100) > 0.05)
   }
 

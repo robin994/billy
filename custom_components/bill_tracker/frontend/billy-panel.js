@@ -55,6 +55,23 @@ const TEXT = {
     documentUrl: 'PDF document URL (optional)',
     cashAccount: 'Account for this payment',
     archiveAuto: 'Automatically archive invoice PDFs',
+    archiveTidy: 'Tidy up PDF archive',
+    archiveMoves: 'PDFs to move',
+    archiveOrphans: 'Orphans to move to trash',
+    archiveMissing: 'Missing PDFs (report only)',
+    archiveConflicts: 'Conflicts',
+    archiveTrashItem: 'Trash',
+    archiveMissingItem: 'Missing',
+    archiveConflictItem: 'Conflict',
+    archiveApply: 'Apply these changes? Orphans are moved to trash, not deleted.',
+    archiveTidied: 'Archive tidied: {moved} moved, {trashed} moved to trash.',
+    incomeLoadFailed: 'Unable to load Billy Income: {error}',
+    historyLoadFailed: 'Unable to load reimbursement history. Check the Billy update and reload the page.',
+    invalidPdfResponse: 'Invalid PDF response',
+    invalidPdfDocument: 'Invalid PDF document',
+    pdfUploadIncomplete: 'PDF upload was not completed',
+    emptyExport: 'Empty export',
+    emptyBackup: 'Empty backup',
     archiveHelp: 'Downloads only from the approved source host. Local media or a Home Assistant-mounted network share.',
     archiveFolder: 'Folder inside Home Assistant media',
     archiveSourceHost: 'Approved download host (hostname:port)',
@@ -316,6 +333,7 @@ const TEXT = {
     delete: 'Delete',
     save: 'Save',
     cancel: 'Cancel',
+    close: 'Close',
     enabled: 'Enabled',
     disabled: 'Disabled',
     name: 'Name',
@@ -461,6 +479,23 @@ const TEXT = {
     documentUrl: 'URL del documento PDF (facoltativo)',
     cashAccount: 'Conto per questo pagamento',
     archiveAuto: 'Archivia automaticamente i PDF delle bollette',
+    archiveTidy: 'Riordina archivio PDF',
+    archiveMoves: 'PDF da spostare',
+    archiveOrphans: 'Orfani da mettere nel cestino',
+    archiveMissing: 'PDF mancanti (solo segnalazione)',
+    archiveConflicts: 'Conflitti',
+    archiveTrashItem: 'Cestino',
+    archiveMissingItem: 'Mancante',
+    archiveConflictItem: 'Conflitto',
+    archiveApply: 'Applicare queste modifiche? I PDF orfani saranno spostati nel cestino, non eliminati.',
+    archiveTidied: 'Archivio riordinato: {moved} PDF spostati, {trashed} nel cestino.',
+    incomeLoadFailed: 'Impossibile caricare le entrate di Billy: {error}',
+    historyLoadFailed: 'Impossibile caricare lo storico rimborsi. Ricarica la pagina dopo aver verificato l’aggiornamento di Billy.',
+    invalidPdfResponse: 'Risposta PDF non valida',
+    invalidPdfDocument: 'Documento PDF non valido',
+    pdfUploadIncomplete: 'Caricamento PDF non completato',
+    emptyExport: 'Esportazione vuota',
+    emptyBackup: 'Backup vuoto',
     archiveHelp: 'Scarica solo dal server autorizzato. Salva in media locale o in una condivisione montata in Home Assistant.',
     archiveFolder: 'Cartella nella directory media di Home Assistant',
     archiveSourceHost: 'Host autorizzato (nomehost:porta)',
@@ -722,6 +757,7 @@ const TEXT = {
     delete: 'Elimina',
     save: 'Salva',
     cancel: 'Annulla',
+    close: 'Chiudi',
     enabled: 'Attiva',
     disabled: 'Disattivata',
     name: 'Nome',
@@ -823,8 +859,435 @@ const TEXT = {
     donate: '☕ Fai una donazione',
     openRepository: 'Apri repository',
   },
+  tr: {
+    dashboard: 'Genel bakış',
+    bills: 'Faturalar',
+    recurring: 'Düzenli işlemler',
+    income: 'Gelir',
+    accounts: 'Hesaplar',
+    houses: 'Evler',
+    house: 'Ev',
+    allHouses: 'Tüm evler',
+    addHouse: 'Ev ekle',
+    editHouse: 'Evi düzenle',
+    houseName: 'Ev adı',
+    defaultHouse: 'Varsayılan ev',
+    setDefaultHouse: 'Varsayılan yap',
+    houseHelp: 'Faturaları ve düzenli giderleri eve göre gruplandırın. Hesaplar, gelirler ve Home Assistant kullanıcıları tüm evler için ortaktır.',
+    houseDeleteConfirm: 'Bu boş ev silinsin mi?',
+    recurringExpenses: 'Düzenli giderler',
+    recurringIncome: 'Düzenli gelirler',
+    recurringPayments: 'Ödemeler',
+    recurringPaymentsTitle: 'Taksit ödeme geçmişi',
+    recurringPaymentsHelp: 'Yalnızca onaylanmış ödemeler gerçekleşen harcamaları ve hesap bakiyelerini etkiler. Vadesi geçen taksitler otomatik olarak ödenmiş sayılmaz.',
+    recurringRecordPayment: 'Ödeme kaydet',
+    recurringEditPayment: 'Ödemeyi düzenle',
+    recurringUndoPayment: 'Ödemeyi geri al',
+    recurringPaymentUndoConfirm: 'Bu onaylanmış ödeme silinsin ve ilgili hesap hareketi geri alınsın mı?',
+    recurringPaidInstallment: 'Ödendi',
+    recurringUnpaidInstallment: 'Onaylanmadı',
+    recurringFutureInstallment: 'Yaklaşan',
+    recurringPaymentDate: 'Gerçek ödeme tarihi',
+    recurringPaymentAmount: 'Ödenen tutar',
+    recurringAccount: 'Ödemenin yapıldığı hesap',
+    recurringDefaultAccount: 'Varsayılan hesap',
+    recurringNoAccount: 'Hesap tanımlanmadı',
+    recurringPaymentNote: 'Ödeme notu',
+    recurringAlreadyRecorded: 'Bu ödeme Billy’de zaten ödenmiş fatura olarak kayıtlı (iki kez sayma)',
+    recurringAlreadyRecordedHelp: 'Bu seçeneği yalnızca aynı ödeme zaten ödenmiş bir fatura olarak kayıtlıysa kullanın. Hesaplar arası aktarımlar ödeme sayılmaz ve ayrıca eşleştirilmelidir.',
+    recurringPaymentOn: 'Ödeme tarihi: {date}',
+    recurringNoPaymentsDue: 'Henüz vadesi gelen taksit yok.',
+    recurringPageInfo: 'Toplam {total} taksit · {from}–{to}',
+    recurringPrevious: 'Önceki',
+    recurringNext: 'Sonraki',
+    documentUrl: 'PDF belgesinin adresi (isteğe bağlı)',
+    cashAccount: 'Bu ödeme için kullanılacak hesap',
+    archiveAuto: 'Fatura PDF’lerini otomatik olarak arşivle',
+    archiveTidy: 'PDF arşivini düzenle',
+    archiveMoves: 'Taşınacak PDF’ler',
+    archiveOrphans: 'Çöp kutusuna taşınacak bağlantısız PDF’ler',
+    archiveMissing: 'Eksik PDF’ler (yalnızca bilgi amaçlı)',
+    archiveConflicts: 'Çakışmalar',
+    archiveTrashItem: 'Çöp kutusu',
+    archiveMissingItem: 'Eksik',
+    archiveConflictItem: 'Çakışma',
+    archiveApply: 'Bu değişiklikler uygulansın mı? Faturaya bağlı olmayan PDF’ler silinmez, çöp kutusuna taşınır.',
+    archiveTidied: 'Arşiv düzenlendi: {moved} PDF taşındı, {trashed} PDF çöp kutusuna gönderildi.',
+    incomeLoadFailed: 'Billy gelir bölümü yüklenemedi: {error}',
+    historyLoadFailed: 'Geri ödeme geçmişi yüklenemedi. Billy güncellemesini kontrol edip sayfayı yenileyin.',
+    invalidPdfResponse: 'Geçersiz PDF yanıtı',
+    invalidPdfDocument: 'Geçersiz PDF belgesi',
+    pdfUploadIncomplete: 'PDF yükleme işlemi tamamlanamadı',
+    emptyExport: 'Dışa aktarılan dosya boş',
+    emptyBackup: 'Yedek dosyası boş',
+    archiveHelp: 'PDF’ler yalnızca onaylı kaynak sunucudan indirilir. Yerel medya alanını veya Home Assistant’a bağlanmış bir ağ paylaşımını kullanın.',
+    archiveFolder: 'Home Assistant medya alanındaki klasör',
+    archiveSourceHost: 'Onaylı indirme sunucusu (sunucu adı:bağlantı noktası)',
+    reimbursementArchive: 'Geri ödeme geçmişi',
+    parsers: 'Ayrıştırıcılar',
+    settings: 'Ayarlar',
+    subtitle: 'Faturalar, tahminler ve otomatik ayrıştırma tek yerde.',
+    currentMonth: 'Bu ay',
+    outstanding: 'Sağlayıcılara ödenecek faturalar',
+    yearTotal: 'Bu yıl ödenen',
+    nextMonth: 'Gelecek ayın tahmini',
+    pendingImports: 'İncelenecekler',
+    activeParsers: 'Yüklü ayrıştırıcılar',
+    parserUpdates: 'Ayrıştırıcı güncellemeleri',
+    spendingTrend: 'Harcama eğilimi',
+    last12Months: 'Son 12 ay + tahmin',
+    chartFilter: 'Grafik öğeleri',
+    chartAllExpenses: 'Tüm giderler',
+    chartEnableAll: 'Tümünü etkinleştir',
+    chartDisableAll: 'Tümünü devre dışı bırak',
+    chartNoneSelected: 'Öğe seçilmedi',
+    chartSelectedCount: '{count} öğe seçildi',
+    chartSpan: 'Ay sayısı',
+    chartYear: 'Yıl',
+    chartAllYears: 'Kayan dönem',
+    chartView: 'Görünüm',
+    chartStacked: 'Gruplandırılmış',
+    chartSeparate: 'Giderler ayrı ayrı',
+    chartBillTypes: 'Fatura türleri',
+    chartRecurringExpenses: 'Düzenli giderler',
+    incomeLine: 'Gelir çizgisini göster',
+    incomeMonth: 'Bu ay alınan gelir',
+    incomeExpected: 'Bu ay beklenen ek gelir',
+    chartRollingHelp: 'Son {months} ay + tahmin',
+    chartYearHelp: 'Ocak–Aralık {year}',
+    expectedRecurring: 'Beklenen düzenli giderler',
+    categoryBreakdown: 'Bu ay fatura türüne göre harcamalar',
+    dueThisMonth: 'Son ödeme tarihi bu ay olan faturalar',
+    noBillsDueThisMonth: 'Son ödeme tarihi bu ay olan ödenmemiş fatura yok.',
+    upcomingBills: 'Yaklaşan faturalar',
+    recentBills: 'Son faturalar',
+    viewBills: 'Faturaları yönet',
+    viewParsers: 'Ayrıştırıcıları aç',
+    noData: 'Henüz veri yok.',
+    noUpcoming: 'Yaklaşan fatura yok.',
+    actual: 'Gerçekleşen',
+    forecast: 'Tahmin',
+    chartRecurring: 'Düzenli giderler',
+    paid: 'Ödendi',
+    autopay: 'Ödemeyi son ödeme tarihinde otomatik olarak kaydet',
+    autopayJoint: 'Ortak hesaba geri ödemeyi de tamamlandı olarak işaretle',
+    unpaid: 'Ödenmedi',
+    due: 'Son ödeme',
+    reimbursements: 'Kullanıcılar arası geri ödemeler',
+    reimbursementsHelp:
+      'Sağlayıcıya yapılan ödeme ile kullanıcılar arasındaki geri ödemeler farklıdır. Ödenmiş fatura, ödeyenin sağlayıcıya ödeme yaptığını; geri ödeme ise başka bir kullanıcının kendi payını ödeyene geri verdiğini gösterir.',
+    reimbursementDue: 'Yapılacak geri ödeme',
+    reimbursementHistory: 'Son geri ödemeler',
+    confirmReimbursement: 'Geri ödemeyi onayla',
+    reimbursementDetails: 'Ayrıntıları göster',
+    reimbursementDetailsTitle: 'Geri ödeme ayrıntıları',
+    reimbursementDetailsHelp:
+      'Şimdi geri ödeyeceğiniz kalemleri seçin. Seçilmeyen kalemler sonraki ödeme için beklemede kalır.',
+    reimbursementSelected: 'Seçilen',
+    reimbursementPaySelected: 'Seçilenleri {method} ile öde',
+    reimbursementConfirmSelected: 'Seçilenleri onayla',
+    reimbursementNothingSelected: 'En az bir kalem seçin.',
+    reimbursementBill: 'Fatura',
+    reimbursementRecurring: 'Düzenli gider',
+    reimbursementArchiveTitle: 'Geri ödeme geçmişi',
+    reimbursementArchiveHelp:
+      'Tamamlanan ve bekleyen geri ödemeleri, kayıt tarihlerini ve her aktarıma dahil edilen kalemleri inceleyin.',
+    reimbursementArchiveAll: 'Tüm geri ödemeler',
+    reimbursementArchiveCompleted: 'Tamamlandı',
+    reimbursementArchivePending: 'Beklemede',
+    reimbursementArchiveAllPayers: 'Tüm ödeyenler',
+    reimbursementArchiveAllYears: 'Tüm yıllar',
+    reimbursementArchiveCompletedCount: 'Tamamlanan geri ödemeler',
+    reimbursementArchiveCompletedTotal: 'Geri ödenen toplam tutar',
+    reimbursementArchivePendingTotal: 'Bekleyen tutar',
+    reimbursementArchiveNotDone: 'Henüz tamamlanmadı',
+    reimbursementArchiveWhen: 'Tarih',
+    reimbursementArchiveStatus: 'Durum',
+    reimbursementArchiveItems: 'Kalemler',
+    reimbursementArchiveLegacyAmount:
+      'Bu eski geri ödeme, tutarlar kalem bazında kaydedilmeye başlamadan önce yapıldı. Kalemler biliniyor ancak her biri için geri ödenen tutar kaydedilmedi.',
+    reimbursementArchiveDetailsUnavailable:
+      'İlk kayıttaki kalem ayrıntılarına artık ulaşılamıyor.',
+    reimbursementArchiveEmpty: 'Seçilen filtrelere uyan geri ödeme yok.',
+    reimbursementArchiveOpen: 'Ayrıntıları aç',
+    undoReimbursement: 'Geri al',
+    reimbursementsEven: 'Şu anda yapılması gereken geri ödeme yok.',
+    payWithMethod: '{method} ile öde',
+    paymentNotConfigured: 'Ödeme yöntemi tanımlanmadı',
+    billsTitle: 'Tüm faturalar',
+    billsSubtitle:
+      'Tüm fatura geçmişini ve sağlayıcılara yapılan ödemeleri görüntüleyin, faturaları düzenleyin veya elle ekleyin.',
+    pendingReviewTitle: 'Onay bekleyen faturalar',
+    pendingReviewHelp:
+      'Ayrıştırıcıların tespit ettiği faturaları Billy’ye eklemeden önce inceleyin.',
+    acceptImport: 'Kabul et',
+    rejectImport: 'Reddet',
+    retryImport: 'Tekrar dene',
+    addImportManually: 'Elle ekle',
+    failedImport: 'İçe aktarılamadı',
+    unknownError: 'Bilinmeyen hata',
+    confidence: 'Güven düzeyi',
+    invoiceNumber: 'Fatura no.',
+    unknownProvider: 'Bilinmeyen sağlayıcı',
+    addBill: 'Fatura ekle',
+    exportData: 'Dışa aktar',
+    exportBillsTitle: 'Faturaları dışa aktar',
+    exportRecurringTitle: 'Düzenli giderleri dışa aktar',
+    exportFormat: 'Biçim',
+    exportCurrentFilters:
+      'Tarih aralığını ve türü seçin. Geçerli durum filtresi de uygulanır.',
+    exportFrom: 'Başlangıç',
+    exportTo: 'Bitiş',
+    exportType: 'Tür',
+    exportDownload: 'Dosyayı indir',
+    exportFailed: 'Dışa aktarılamadı: {error}',
+    searchBills: 'Faturalarda ara…',
+    sortBills: 'Faturaları sırala',
+    sortBillingMonth: 'Fatura ayı (önce en yeni)',
+    sortDueDate: 'Son ödeme tarihi (önce en yeni)',
+    sortPaymentDate: 'Ödeme tarihi (önce en yeni)',
+    allTypes: 'Tüm türler',
+    allStatuses: 'Tüm durumlar',
+    allReimbursementStatuses: 'Geri ödeme',
+    allYears: 'Tüm yıllar',
+    allBillingMonths: 'Tüm aylar',
+    currentBillingMonth: 'Bu ay',
+    filterBillingMonth: 'Fatura ayına göre filtrele',
+    providerPaid: 'Sağlayıcıya ödendi',
+    providerUnpaid: 'Sağlayıcıya ödenmedi',
+    providerScheduled: 'Planlanmış ödeme',
+    reimbursementPending: 'Geri ödenecek',
+    reimbursementDone: 'Geri ödendi',
+    reimbursementPartial: 'Kısmen geri ödendi',
+    reimbursementNone: 'Geri ödeme yok',
+    reimbursementStatus: 'Kullanıcıya geri ödeme',
+    reimbursementToggleHelp:
+      'Bu faturanın tüm geri ödemelerini tek seferde tamamlandı olarak işaretleyin. Kayıtlı geri ödemeleri geri almak için geri ödeme geçmişini kullanın.',
+    billType: 'Fatura türü',
+    billingMonth: 'Fatura ayı',
+    amount: 'Tutar',
+    provider: 'Sağlayıcı',
+    contract: 'Sözleşme',
+    payer: 'Ödeyen',
+    paymentStatus: 'Sağlayıcıya ödeme',
+    paymentDate: 'Ödeme tarihi',
+    dueDate: 'Son ödeme tarihi',
+    excludeFromEstimates: 'Tahminlere dahil etme',
+    excludeFromEstimatesHelp:
+      'Bu kalemi geçmişte ve takip listesinde tutun ancak gelecek faturaların tahmininde kullanmayın.',
+    excludedFromEstimates: 'Tahminlere dahil değil',
+    periodStart: 'Dönem başlangıcı',
+    periodEnd: 'Dönem sonu',
+    exactPeriodStart: 'Dönemin kesin başlangıç tarihi',
+    exactPeriodEnd: 'Dönemin kesin bitiş tarihi',
+    shortPeriod: 'Kısa dönem · {days} gün',
+    longPeriod: 'Uzun dönem · {days} gün',
+    consumption: 'Tüketim',
+    consumptionHelp:
+      'Maliyet ve tüketim eğilimlerini incelemek için isteğe bağlı tüketim verileri girin. Bu veriler faturanın kullanıcılar arasında nasıl paylaştırıldığını etkilemez.',
+    note: 'Notlar',
+    split: 'Kullanıcılar arasında paylaştır',
+    splitHelp:
+      'Yüzdeler kullanıcılar arasındaki geri ödemeleri belirler. Toplamları %100 olmalıdır.',
+    noBills: 'Bu filtrelere uyan fatura yok.',
+    page: 'Sayfa',
+    previous: 'Önceki',
+    next: 'Sonraki',
+    editBill: 'Faturayı düzenle',
+    deleteBillConfirm: 'Bu fatura silinsin mi?',
+    saveBill: 'Faturayı kaydet',
+    recurringTitle: 'Düzenli giderler',
+    recurringSubtitle:
+      'Abonelikler, konut kredileri, taksitler ve diğer öngörülebilir giderler sayesinde daha isabetli tahminler alın.',
+    addRecurring: 'Düzenli gider ekle',
+    searchRecurring: 'Düzenli giderlerde ara…',
+    allRecurringKinds: 'Tüm türler',
+    allRecurringStatuses: 'Tüm durumlar',
+    recurringActive: 'Etkin',
+    recurringInactive: 'Duraklatıldı',
+    recurringEnded: 'Sona erdi',
+    subscription: 'Abonelik',
+    mortgage: 'Konut kredisi',
+    installment: 'Taksit planı',
+    recurringGeneric: 'Diğer düzenli giderler',
+    activationDate: 'Başlangıç / ilk ödeme',
+    expirationDate: 'Bitiş / yenileme tarihi',
+    automaticRenewal: 'Otomatik yenileme',
+    renewalEvery: 'Yenileme aralığı',
+    installmentCount: 'Toplam taksit sayısı',
+    recurringTotalAmount: 'Ödenecek toplam tutar (isteğe bağlı)',
+    recurringRegularAmount: 'Normal taksit tutarı',
+    recurringPlanPreview: 'Taksit planı önizlemesi',
+    recurringPlanPreviewHint: 'Son taksiti hesaplamak için toplam tutarı ve taksit sayısını girin.',
+    recurringLastPayment: 'Son taksit',
+    recurringPlanInvalid: 'Toplam tutar, önceki taksitlerin toplamından fazla olmalıdır.',
+    recurringPaidBalance: 'Kalan borç (onaylı ödemelere göre)',
+    recurringScheduledBalance: 'Plana göre kalan taksitler',
+    recurringFixedTermHelp: 'Taksit planları belirtilen sayıda ödeme yapıldıktan sonra sona erer. Yenileme ayarları yalnızca abonelikler ve diğer yenilenebilir giderler için geçerlidir. Ödenecek toplam tutar girilmemişse konut kredisinin kalan anaparası hesaplanmaz.',
+    houseBillSchedules: 'Eve göre otomatik faturalar',
+    houseBillScheduleHelp: 'Aynı fatura türü için her evde ayrı ödenmemiş fatura hatırlatmaları ayarlayın.',
+    installmentCountHint:
+      'Taksit planlarında son taksitin ödeme tarihi taksit sayısına göre hesaplanır.',
+    nextCharge: 'Sonraki ödeme',
+    nextRenewal: 'Sonraki yenileme',
+    monthlyEquivalent: 'Aylık karşılığı',
+    remainingInstallments: 'taksit kaldı',
+    remainingCommitment: 'Kalan taksitler',
+    pause: 'Duraklat',
+    resume: 'Devam ettir',
+    deleteRecurringConfirm: 'Bu düzenli gider silinsin mi?',
+    noRecurring: 'Bu filtrelere uyan düzenli gider yok.',
+    recurringForecastHelp:
+      'Düzenli giderler tahmin oluşturmak için kullanılır. Sağlayıcı faturalarını ödenmiş olarak işaretlemezler ve e-postadan içe aktarılmazlar.',
+    recurringSplitHelp:
+      'Düzenli giderlerde faturalarla aynı ödeyen ve paylaşım kuralları geçerlidir. Vadesi gelen her gider için ayrı bir kullanıcı geri ödemesi oluşturulur.',
+    recurringReimbursements: 'Düzenli giderlerin geri ödemeleri',
+    allRecurringReimbursements: 'Tüm geri ödemeler',
+    recurringToReimburse: 'Geri ödenecek',
+    recurringReimbursed: 'Geri ödendi',
+    recurringNoReimbursement: 'Geri ödeme yok',
+    manageRecurringReimbursements: 'Geri ödemeleri yönet',
+    recurringOccurrenceTitle: 'Düzenli giderlerin geri ödemeleri',
+    recurringOccurrenceHelp:
+      'Vadesi gelen her giderin geri ödeme durumu ayrı takip edilir. Kayıtlı geri ödemeleri Genel bakış bölümünden geri alabilirsiniz.',
+    reimbursementItems: 'gider kalemi',
+    recurringOverview: 'Düzenli ödeme yükümlülükleri',
+    recurringOverviewHelp:
+      'Billy, her ay e-posta gelmese bile abonelikleri, konut kredilerini ve taksitleri tahminlere dahil eder.',
+    recurringMonthly: 'Aylık karşılığı',
+    recurringNextMonth: 'Gelecek ay ödenecek',
+    recurringActiveCount: 'Etkin düzenli giderler',
+    installmentsRemainingValue: 'Kalan taksit sayısı',
+    manageRecurring: 'Düzenli giderleri yönet',
+    settingsTitle: 'Billy ayarları',
+    settingsSubtitle:
+      'Fatura türlerini, ödeyenleri ve otomatik ayrıştırmayı Billy’den ayrılmadan yönetin.',
+    billTypes: 'Fatura türleri',
+    payers: 'Ödeyenler',
+    sources: 'E-posta kaynakları',
+    rejectedImports: 'Reddedilen faturalar',
+    rejectedImportsHelp:
+      'Ayrıştırıcıların bulduğu ve daha önce reddettiğiniz faturaları inceleyin. Bir faturayı geri yüklediğinizde güncel ayrıştırıcı yeniden çalışır. İşlem başarılı olursa fatura tekrar inceleme sırasına alınır.',
+    noRejectedImports: 'Reddedilen fatura yok.',
+    restoreRejected: 'Geri yükle',
+    rejectedAt: 'Reddedilme tarihi',
+    restoreRejectedSuccess: 'Reddedilen fatura yeniden inceleme sırasına alındı.',
+    transfer: 'İçe / dışa aktar',
+    system: 'Sistem',
+    developer: 'Geliştirici ve destek',
+    addBillType: 'Fatura türü ekle',
+    addPayer: 'Ödeyen ekle',
+    edit: 'Düzenle',
+    delete: 'Sil',
+    save: 'Kaydet',
+    cancel: 'İptal',
+    close: 'Kapat',
+    enabled: 'Etkin',
+    disabled: 'Devre dışı',
+    name: 'Ad',
+    interval: 'Faturalandırma aralığı',
+    months: 'ay',
+    color: 'Renk',
+    consumptionUnit: 'Tüketim birimi',
+    defaultProvider: 'Varsayılan sağlayıcı',
+    defaultContract: 'Varsayılan sözleşme',
+    defaultPayer: 'Varsayılan ödeyen',
+    none: 'Yok',
+    share: 'Varsayılan pay',
+    paypal: 'PayPal.Me kullanıcı adı',
+    paymentMethods: 'Ödeme yöntemleri',
+    preferredPaymentMethod: 'Tercih edilen ödeme yöntemi',
+    revolut: 'Revolut Revtag',
+    venmo: 'Venmo kullanıcı adı',
+    cashapp: 'Cash App $Cashtag',
+    paymentMethodHelp:
+      'Bir veya daha fazla ödeme kimliği ekleyin ve Billy’nin geri ödemelerde ilk olarak hangi yöntemi göstereceğini seçin.',
+    noPayers: 'Ödeyen tanımlanmadı.',
+    noCategories: 'Fatura türü tanımlanmadı.',
+    imapHelp:
+      'Billy’nin otomatik ayrıştırma için kullanabileceği Home Assistant IMAP entegrasyonlarını seçin.',
+    saveSources: 'Kaynakları kaydet',
+    noSources: 'Kullanılabilir Home Assistant IMAP kaynağı yok.',
+    sourcesSaved: 'E-posta kaynakları kaydedildi.',
+    transferTitle: 'Verileri içe / dışa aktar',
+    transferSubtitle:
+      'Tam bir Billy yedeği oluşturun veya bir yedeği geri yükleyin. Yedekler faturaları, düzenli giderleri, bu giderlerin dönem kayıtlarını, ödeyenleri, fatura türlerini ve geri ödemeleri içerir.',
+    fullBackup: 'Tam yedek',
+    fullBackupHelp:
+      'Düzenli gider kuralları ve bunların geri ödeme geçmişi dahil tüm verileri geri yükleyebileceğiniz bir JSON yedeği indirin.',
+    downloadBackup: 'Yedeği indir',
+    restoreBackup: 'Yedeği geri yükle',
+    restoreBackupHelp:
+      'Geri yükleme, mevcut Billy veritabanının üzerine seçilen yedeği yazar. Mevcut verilere dönebilmek için önce bir yedek indirin.',
+    backupFile: 'Billy yedek dosyası',
+    noBackupFile: 'Yedek seçilmedi',
+    backupSelected: 'Seçilen: {name}',
+    backupTooLarge: 'Yedek 10 MB sınırını aşıyor.',
+    backupCreated: 'Yedek oluşturuldu: {filename}',
+    backupRestored:
+      'Yedek geri yüklendi: {bills} fatura · {recurring} düzenli gider.',
+    backupFailed: 'Yedekleme işlemi başarısız oldu: {error}',
+    confirmRestoreBackup:
+      'Bu yedek geri yüklensin mi? Mevcut Billy verilerinin üzerine yazılacak.',
+    backupWorking: 'İşleniyor…',
+    historyExportTitle: 'Fatura geçmişini dışa aktarma',
+    historyExportHelp:
+      'Fatura geçmişi raporları için CSV, Excel ve PDF biçimlerini kullanabilirsiniz. Düzenli giderleri de dahil etmek için tam JSON yedeğini kullanın.',
+    catalogRefresh: 'Ayrıştırıcı kataloğunu yenileme',
+    catalogRefreshBody:
+      'Billy, ayrıştırıcı kataloğunu her gün Home Assistant yerel saatiyle 00.00’da otomatik olarak yeniler. Yüklü ayrıştırıcılar bilginiz dışında güncellenmez.',
+    currency: 'Para birimi',
+    version: 'Billy sürümü',
+    categoriesCount: 'Fatura türleri',
+    payersCount: 'Ödeyenler',
+    parsersCount: 'Yüklü ayrıştırıcılar',
+    billyUpdate: 'Billy güncellemeleri',
+    billyUpdateAvailable: '{version} sürümü kullanıma hazır.',
+    billyUpToDate: 'Billy güncel.',
+    viewChangelog: 'Değişiklik günlüğünü görüntüle',
+    checkForUpdates: 'Güncellemeleri denetle',
+    checkingForUpdates: 'Denetleniyor…',
+    updateNow: 'Şimdi güncelle',
+    updating: 'Güncelleniyor…',
+    confirmUpdate:
+      'Billy’nin son sürümü indirilip yüklensin mi? Ardından Home Assistant’ı yeniden başlatmanız gerekir.',
+    updateRestartRequired:
+      'Güncelleme yüklendi. Uygulamak için Home Assistant’ı yeniden başlatın.',
+    updateInstalledRestart:
+      '{version} sürümü yüklendi. Güncellemeyi uygulamak için Home Assistant’ı yeniden başlatın. O zamana kadar eski sürüm numaraları görünmeye devam eder.',
+    restartHomeAssistant: 'Home Assistant’ı yeniden başlat',
+    confirmRestart: 'Home Assistant şimdi yeniden başlatılsın mı?',
+    confirmDeleteCategory: 'Bu fatura türü silinsin mi?',
+    confirmDeletePayer: 'Bu ödeyen silinsin mi?',
+    settingsSaved: 'Değişiklikler kaydedildi.',
+    error: 'Hata',
+    loading: 'Billy yükleniyor…',
+    retry: 'Tekrar dene',
+    parserStatus: 'Ayrıştırıcı durumu',
+    updatesAvailable: 'güncelleme mevcut',
+    upToDate: 'Yüklü tüm ayrıştırıcılar güncel',
+    categoryInUse: 'Bu fatura türü kullanımdayken silinemez.',
+    payerInUse: 'Bu ödeyen kullanımdayken silinemez.',
+    developerName: 'Roberto Tortora',
+    developerRole: 'Billy’nin geliştiricisi ve bakım sorumlusu',
+    developerCredits:
+      'Billy, Home Assistant topluluğu için açık kaynaklı bir proje olarak geliştiriliyor ve bakımı sürdürülüyor.',
+    githubProfile: 'GitHub profili',
+    linkedinProfile: 'LinkedIn',
+    billyRepository: 'Billy kod deposu',
+    parserRepository: 'Ayrıştırıcı kod deposu',
+    starProject: '⭐ Aç ve yıldız ver',
+    supportDevelopment: 'Geliştirmeyi destekleyin',
+    supportDevelopmentBody:
+      'Billy’yi faydalı buluyorsanız bağış yaparak geliştirilmesine destek olabilirsiniz. Bağışlar isteğe bağlıdır ve ek özelliklerin kilidini açmaz.',
+    donate: '☕ Bağış yap',
+    openRepository: 'Kod deposunu aç',
+  },
 }
-Object.assign(TEXT, BILLY_PANEL_EXTRA_TEXT)
+for (const [language, labels] of Object.entries(BILLY_PANEL_EXTRA_TEXT)) {
+  // Shared translations can be partial; keep the panel’s own labels when present.
+  TEXT[language] = { ...labels, ...TEXT[language] }
+}
 for (const [language, labels] of Object.entries({
   en: { defaultSplit: 'Default cost allocation', customSplit: 'Customize percentages', equalSplit: 'Equal shares among active payers', optionalCategory: 'Bill type (optional)' },
   it: { defaultSplit: 'Ripartizione predefinita', customSplit: 'Personalizza percentuali', equalSplit: 'Quote uguali tra i paganti attivi', optionalCategory: 'Tipo di bolletta (facoltativo)' },
@@ -832,6 +1295,7 @@ for (const [language, labels] of Object.entries({
   fr: { defaultSplit: 'Répartition par défaut', customSplit: 'Personnaliser les pourcentages', equalSplit: 'Parts égales entre les payeurs actifs', optionalCategory: 'Type de facture (facultatif)' },
   de: { defaultSplit: 'Standardaufteilung', customSplit: 'Prozentsätze anpassen', equalSplit: 'Gleiche Anteile der aktiven Zahler', optionalCategory: 'Rechnungstyp (optional)' },
   pt: { defaultSplit: 'Repartição predefinida', customSplit: 'Personalizar percentagens', equalSplit: 'Partes iguais entre pagadores ativos', optionalCategory: 'Tipo de conta (opcional)' },
+  tr: { defaultSplit: 'Varsayılan gider paylaşımı', customSplit: 'Yüzdeleri özelleştir', equalSplit: 'Etkin ödeyenler arasında eşit paylaşım', optionalCategory: 'Fatura türü (isteğe bağlı)' },
 })) Object.assign(TEXT[language], labels)
 for (const [language, labels] of Object.entries({
   es: { allBillingMonths: 'Todos los meses', currentBillingMonth: 'Mes actual',
@@ -898,6 +1362,15 @@ for (const [language, labels] of Object.entries({
     categorySpendingCount: 'Faturas pagas: {count}',
     categorySpendingInvalid: 'A data inicial não pode ser posterior à data final.',
   },
+  tr: {
+    categorySpendingTitle: 'Fatura türüne göre harcamalar',
+    categorySpendingHelp: 'Yalnızca ödemesi onaylanmış faturalar dahildir. Tarih aralığı gerçek ödeme tarihine göre belirlenir.',
+    categorySpendingFrom: 'Ödeme başlangıç tarihi',
+    categorySpendingTo: 'Ödeme bitiş tarihi',
+    categorySpendingTotal: 'Toplam ödenen',
+    categorySpendingCount: 'Ödenen fatura sayısı: {count}',
+    categorySpendingInvalid: 'Başlangıç tarihi bitiş tarihinden sonra olamaz.',
+  },
 })) Object.assign(TEXT[language], labels)
 for (const [language, labels] of Object.entries(BILLY_PLACEHOLDER_TEXT)) {
   Object.assign(TEXT[language], labels)
@@ -906,7 +1379,7 @@ function languageOf(hass) {
   const raw =
     hass?.language || hass?.locale?.language || navigator.language || 'en'
   const language = String(raw).toLowerCase().split(/[-_]/)[0]
-  return ['en', 'it', 'es', 'fr', 'de', 'pt'].includes(language)
+  return ['en', 'it', 'es', 'fr', 'de', 'pt', 'tr'].includes(language)
     ? language
     : 'en'
 }
@@ -955,6 +1428,10 @@ const RECURRING_FREQUENCY_LABELS = {
   pt: {
     labels: { 1: 'Mensal', 2: 'A cada 2 meses', 3: 'Trimestral', 4: 'A cada 4 meses', 6: 'A cada 6 meses', 12: 'Anual' },
     other: (n) => `A cada ${n} meses`,
+  },
+  tr: {
+    labels: { 1: 'Aylık', 2: '2 ayda bir', 3: '3 ayda bir', 4: '4 ayda bir', 6: '6 ayda bir', 12: 'Yıllık' },
+    other: (n) => `${n} ayda bir`,
   },
 }
 
@@ -1113,16 +1590,29 @@ const PDF_TEXT = {
     uploaded: 'PDF guardado.', removed: 'PDF eliminado.',
     cleanupFailed: 'A fatura foi atualizada, mas não foi possível eliminar o PDF anterior.',
   },
+  tr: {
+    attachment: 'PDF eki', view: 'PDF’yi görüntüle', upload: 'PDF yükle', replace: 'PDF’yi değiştir',
+    remove: 'PDF’yi sil', noDocument: 'Ekli PDF yok', close: 'PDF’yi kapat',
+    pendingFile: 'Bir PDF dosyası seçin (en fazla 8 MiB).',
+    fileInvalid: 'En fazla 8 MiB boyutunda geçerli bir PDF dosyası seçin.',
+    uploadConfirm: 'Bu PDF faturaya eklensin mi?',
+    replaceConfirm: 'Mevcut PDF değiştirilsin mi? Arşivdeki önceki dosya silinecek.',
+    deleteConfirm: 'Bu PDF Billy’den kalıcı olarak silinsin mi?',
+    archiveConfirm: 'PDF yapılandırılan kaynaktan indirilip arşivlensin mi?',
+    billSaveConfirm: 'Faturada yapılan değişiklikler kaydedilsin mi?',
+    uploaded: 'PDF kaydedildi.', removed: 'PDF kaldırıldı.',
+    cleanupFailed: 'Fatura güncellendi ancak önceki PDF depolama alanından kaldırılamadı.',
+  },
 }
 
-function pdfContentBlob(payload) {
+function pdfContentBlob(payload, hass) {
   if (!payload?.content_base64 || payload.mime_type !== 'application/pdf') {
-    throw new Error('Invalid PDF response')
+    throw new Error(tFor(hass, 'invalidPdfResponse'))
   }
   const binary = atob(payload.content_base64)
   const content = Uint8Array.from(binary, (char) => char.charCodeAt(0))
   if (String.fromCharCode(...content.slice(0, 5)) !== '%PDF-') {
-    throw new Error('Invalid PDF document')
+    throw new Error(tFor(hass, 'invalidPdfDocument'))
   }
   return new Blob([content], { type: 'application/pdf' })
 }
@@ -1162,8 +1652,8 @@ function encodePdfChunk(bytes) {
   return btoa(pieces.join(''))
 }
 
-function downloadExportPayload(result) {
-  if (!result?.content_base64) throw new Error('Empty export')
+function downloadExportPayload(result, hass) {
+  if (!result?.content_base64) throw new Error(tFor(hass, 'emptyExport'))
   const binary = atob(result.content_base64)
   const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0))
   const blob = new Blob([bytes], {
@@ -2568,8 +3058,8 @@ class BillyBills extends HTMLElement {
     this._closeDocumentViewer()
   }
 
-  _t(key) {
-    return tFor(this._hass, key)
+  _t(key, vars = {}) {
+    return tFor(this._hass, key, vars)
   }
 
   _categoryLabel(category) {
@@ -3082,7 +3572,7 @@ class BillyBills extends HTMLElement {
   async _downloadArchivedDocument(id) {
     try {
       const payload = await this._hass.callWS({ type: 'bill_tracker/document/read', expense_id: id })
-      downloadPdfBlob(pdfContentBlob(payload), payload.filename)
+      downloadPdfBlob(pdfContentBlob(payload, this._hass), payload.filename)
     } catch (error) {
       this._error = errorText(this._hass, error)
       this._render()
@@ -3096,7 +3586,7 @@ class BillyBills extends HTMLElement {
     }
     try {
       const payload = await this._hass.callWS({ type: 'bill_tracker/document/read', expense_id: id })
-      const url = URL.createObjectURL(pdfContentBlob(payload))
+      const url = URL.createObjectURL(pdfContentBlob(payload, this._hass))
       this._closeDocumentViewer()
       const modal = this.shadowRoot.getElementById('bill-pdf-modal')
       if (!modal) { URL.revokeObjectURL(url); return }
@@ -3207,7 +3697,7 @@ class BillyBills extends HTMLElement {
       } finally {
         if (button) button.disabled = false
       }
-      if (!result?.complete || !result.bill) throw new Error('PDF upload was not completed')
+      if (!result?.complete || !result.bill) throw new Error(this._t('pdfUploadIncomplete'))
       this._updateDocumentEditor(id, result.bill, this._pdfT(result.bill.document_cleanup_error ? 'cleanupFailed' : 'uploaded'))
     } catch (error) {
       this._documentStatus(card, errorText(this._hass, error))
@@ -3832,7 +4322,7 @@ class BillyBills extends HTMLElement {
         trend: 'both',
         language: languageOf(this._hass),
       })
-      downloadExportPayload(result)
+      downloadExportPayload(result, this._hass)
       this._error = null
     } catch (error) {
       this._error = this._t('exportFailed', {
@@ -3965,8 +4455,8 @@ class BillyRecurring extends HTMLElement {
     this._unsubscribe = null
   }
 
-  _t(key) {
-    return tFor(this._hass, key)
+  _t(key, vars = {}) {
+    return tFor(this._hass, key, vars)
   }
 
   async _subscribe() {
@@ -4802,7 +5292,7 @@ class BillyRecurring extends HTMLElement {
         to_date: toDate,
         language: languageOf(this._hass),
       })
-      downloadExportPayload(result)
+      downloadExportPayload(result, this._hass)
       this._error = null
     } catch (error) {
       this._error = this._t('exportFailed', {
@@ -4895,8 +5385,8 @@ class BillySettings extends HTMLElement {
     this._unsubscribeImports = null
   }
 
-  _t(key) {
-    return tFor(this._hass, key)
+  _t(key, vars = {}) {
+    return tFor(this._hass, key, vars)
   }
 
   _categoryLabel(category) {
@@ -4905,17 +5395,16 @@ class BillySettings extends HTMLElement {
 
   async _maintainPdfArchive() {
     try {
-      const isItalian = languageOf(this._hass) === 'it'
       const plan = await this._hass.callWS({ type: 'bill_tracker/document/maintenance' })
       const lines = [
-        `${isItalian ? 'PDF da spostare' : 'PDFs to move'}: ${plan.moves.length}`,
-        `${isItalian ? 'Orfani da mettere nel cestino' : 'Orphans to move to trash'}: ${plan.orphans.length}`,
-        `${isItalian ? 'PDF mancanti (solo segnalazione)' : 'Missing PDFs (report only)'}: ${plan.missing.length}`,
-        `${isItalian ? 'Conflitti' : 'Conflicts'}: ${plan.conflicts.length}`,
+        `${this._t('archiveMoves')}: ${plan.moves.length}`,
+        `${this._t('archiveOrphans')}: ${plan.orphans.length}`,
+        `${this._t('archiveMissing')}: ${plan.missing.length}`,
+        `${this._t('archiveConflicts')}: ${plan.conflicts.length}`,
         ...plan.moves.slice(0, 12).map(row => `${row.from} → ${row.to}`),
-        ...plan.orphans.slice(0, 12).map(row => `${isItalian ? 'Cestino' : 'Trash'}: ${row.path}`),
-        ...plan.missing.slice(0, 12).map(row => `${isItalian ? 'Mancante' : 'Missing'}: ${row.path}`),
-        ...plan.conflicts.slice(0, 12).map(row => `${isItalian ? 'Conflitto' : 'Conflict'}: ${row.path} (${row.reason})`),
+        ...plan.orphans.slice(0, 12).map(row => `${this._t('archiveTrashItem')}: ${row.path}`),
+        ...plan.missing.slice(0, 12).map(row => `${this._t('archiveMissingItem')}: ${row.path}`),
+        ...plan.conflicts.slice(0, 12).map(row => `${this._t('archiveConflictItem')}: ${row.path} (${row.reason})`),
       ]
       if (plan.conflicts.length) {
         window.alert(lines.join('\n'))
@@ -4925,14 +5414,10 @@ class BillySettings extends HTMLElement {
         window.alert(lines.join('\n'))
         return
       }
-      const confirmText = isItalian
-        ? 'Applicare queste modifiche? I PDF orfani saranno spostati nel cestino, non eliminati.'
-        : 'Apply these changes? Orphans are moved to trash, not deleted.'
+      const confirmText = this._t('archiveApply')
       if (!window.confirm(`${lines.join('\n')}\n\n${confirmText}`)) return
       const result = await this._hass.callWS({ type: 'bill_tracker/document/maintenance', revision: plan.revision })
-      this._notice = isItalian
-        ? `Archivio riordinato: ${result.moved} PDF spostati, ${result.trashed} nel cestino.`
-        : `Archive tidied: ${result.moved} moved, ${result.trashed} moved to trash.`
+      this._notice = this._t('archiveTidied', { moved: result.moved, trashed: result.trashed })
       await this._load(false)
     } catch (error) {
       this._error = errorText(this._hass, error)
@@ -5068,7 +5553,7 @@ class BillySettings extends HTMLElement {
 
   _categories() {
     const rows = this._data?.categories || []
-    return `<div class="section-head"><div><h2>${escapeHtml(this._t('billTypes'))}</h2><p>${escapeHtml(this._t('settingsSubtitle'))}</p></div><div class="hero-actions">${this._hass?.user?.is_admin ? `<button id="maintain-pdf-archive">${languageOf(this._hass) === 'it' ? 'Riordina archivio PDF' : 'Tidy up PDF archive'}</button>` : ''}<button class="primary" id="add-category">${escapeHtml(this._t('addBillType'))}</button></div></div>
+    return `<div class="section-head"><div><h2>${escapeHtml(this._t('billTypes'))}</h2><p>${escapeHtml(this._t('settingsSubtitle'))}</p></div><div class="hero-actions">${this._hass?.user?.is_admin ? `<button id="maintain-pdf-archive">${escapeHtml(this._t('archiveTidy'))}</button>` : ''}<button class="primary" id="add-category">${escapeHtml(this._t('addBillType'))}</button></div></div>
       <div class="items">${
         rows.length
           ? rows
@@ -5450,7 +5935,7 @@ class BillySettings extends HTMLElement {
   }
 
   _downloadPayload(result) {
-    if (!result?.content_base64) throw new Error('Empty backup')
+    if (!result?.content_base64) throw new Error(this._t('emptyBackup'))
     const binary = atob(result.content_base64)
     const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0))
     const blob = new Blob([bytes], {
@@ -5916,8 +6401,8 @@ class BillyPanel extends HTMLElement {
       this._ensureIncomeModule()
   }
 
-  _t(key) {
-    return tFor(this._hass, key)
+  _t(key, vars = {}) {
+    return tFor(this._hass, key, vars)
   }
 
   // The installed integration version, reported by the backend via the panel
@@ -5977,7 +6462,7 @@ class BillyPanel extends HTMLElement {
           <section data-section="dashboard"><billy-dashboard id="dashboard"></billy-dashboard></section>
           <section data-section="bills" hidden><billy-bills id="bills-panel"></billy-bills></section>
           <section data-section="recurring" hidden>
-            <div class="recurring-tabs" role="tablist" aria-label="Recurring">
+            <div class="recurring-tabs" role="tablist">
               <button type="button" role="tab" data-recurring-type="expenses"></button>
               <button type="button" role="tab" data-recurring-type="income"></button>
             </div>
@@ -6096,7 +6581,7 @@ class BillyPanel extends HTMLElement {
         this._incomePromise = null
         for (const id of ['income-panel', 'recurring-income-panel']) {
           const section = this.shadowRoot?.getElementById(id)
-          if (section) section.textContent = `Unable to load Billy Income: ${error.message || error}`
+          if (section) section.textContent = this._t('incomeLoadFailed', { error: error.message || error })
         }
         console.error('Billy income module failed to load', error)
       })
@@ -6120,7 +6605,7 @@ class BillyPanel extends HTMLElement {
         )
         if (section) {
           section.innerHTML =
-            '<div style="padding:24px;border:1px solid var(--divider-color);border-radius:14px;background:var(--card-background-color);color:var(--error-color,#d32f2f)">Impossibile caricare lo storico rimborsi. Ricarica la pagina dopo aver verificato l’aggiornamento di Billy.</div>'
+            `<div style="padding:24px;border:1px solid var(--divider-color);border-radius:14px;background:var(--card-background-color);color:var(--error-color,#d32f2f)">${escapeHtml(this._t('historyLoadFailed'))}</div>`
         }
         console.error('Billy reimbursement history module failed to load', error)
         return null
@@ -6133,6 +6618,7 @@ class BillyPanel extends HTMLElement {
   _updateLabels() {
     if (!this._rendered) return
     this.shadowRoot.getElementById('subtitle').textContent = this._t('subtitle')
+    this.shadowRoot.querySelector('.recurring-tabs').setAttribute('aria-label', this._t('recurring'))
     for (const view of [
       'dashboard',
       'bills',

@@ -72,12 +72,17 @@ class BillyLiquiditySensor(SensorEntity):
         self.manager = manager
         self.account_id = account_id
         self._attr_unique_id = f"billy_liquidity_account_{account_id}" if account_id is not None else "billy_liquidity_total"
-        self._attr_name = "Billy liquidity total" if account_id is None else "Billy liquidity account"
+        labels = manager.display_labels
+        self._attr_name = (
+            labels.get("liquidity_total", "Billy liquidity total") if account_id is None
+            else labels.get("liquidity_account", "Billy liquidity account")
+        )
         self._attr_available = False
 
     def set_projection(self, row):
         if row and self.account_id is not None:
-            self._attr_name = f"Billy liquidity {row['name']}"
+            template = self.manager.display_labels.get("liquidity_named", "Billy liquidity {name}")
+            self._attr_name = template.format(name=row["name"])
         self._attr_native_value = row["balance"] if row else None
         self._attr_available = self._attr_native_value is not None
         self._attr_extra_state_attributes = {

@@ -152,7 +152,7 @@ class BillTrackerOptionsFlow(config_entries.OptionsFlow):
             return self.async_show_form(
                 step_id="parser_sources",
                 data_schema=vol.Schema({}),
-                description_placeholders={"imap_status": "missing"},
+                description_placeholders={"imap_status": self._label("imap_missing")},
             )
         schema = vol.Schema(
             {
@@ -168,7 +168,7 @@ class BillTrackerOptionsFlow(config_entries.OptionsFlow):
         return self.async_show_form(
             step_id="parser_sources",
             data_schema=schema,
-            description_placeholders={"imap_status": "available"},
+            description_placeholders={"imap_status": self._label("imap_available")},
         )
 
     async def async_step_parser_catalog(self, user_input: dict[str, Any] | None = None):
@@ -186,9 +186,9 @@ class BillTrackerOptionsFlow(config_entries.OptionsFlow):
         for row in catalog.get("parsers", []) or []:
             suffix = ""
             if row.get("update_available"):
-                suffix = " · update"
+                suffix = f" · {self._label('update')}"
             elif row.get("installed"):
-                suffix = " · installed"
+                suffix = f" · {self._label('installed')}"
             choices[str(row["id"])] = (
                 f"{row.get('name', row['id'])} · {row.get('country', '')}{suffix}"
             )
@@ -271,7 +271,7 @@ class BillTrackerOptionsFlow(config_entries.OptionsFlow):
         choices = {
             str(row["id"]): (
                 f"{row.get('name', row['id'])} · "
-                f"{'custom' if row.get('source') == 'custom' else 'official'}"
+                f"{self._label('custom' if row.get('source') == 'custom' else 'official')}"
             )
             for row in rows
         }
@@ -290,9 +290,9 @@ class BillTrackerOptionsFlow(config_entries.OptionsFlow):
                     vol.Required("parser_id"): vol.In(choices),
                     vol.Required("action", default="edit"): vol.In(
                         {
-                            "edit": "Edit",
-                            "delete": "Delete",
-                            "export": "Export custom YAML",
+                            "edit": self._label("edit"),
+                            "delete": self._label("delete"),
+                            "export": self._label("export"),
                         }
                     ),
                 }
@@ -453,7 +453,7 @@ class BillTrackerOptionsFlow(config_entries.OptionsFlow):
                 {
                     vol.Required("import_id"): vol.In(choices),
                     vol.Required("action", default="approve"): vol.In(
-                        {"approve": "Import", "reject": "Ignore"}
+                        {"approve": self._label("approve"), "reject": self._label("reject")}
                     ),
                 }
             ),
@@ -805,7 +805,7 @@ class BillTrackerOptionsFlow(config_entries.OptionsFlow):
             step_id="delete_category",
             data_schema=vol.Schema({}),
             errors=errors,
-            description_placeholders={"name": str(item["name"])},
+            description_placeholders={"name": category_label(self._language(), item)},
         )
 
     async def async_step_support(self, user_input: dict[str, Any] | None = None):

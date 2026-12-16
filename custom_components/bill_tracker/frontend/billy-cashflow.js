@@ -1,6 +1,7 @@
 // Shared, dependency-free liquidity chart for Overview and Lovelace.
 const LIQUIDITY_TEXT = {
   en: ['Cash balance projection', 'Household accounts · end-of-month estimates', 'Total', 'Minimum', 'Threshold', 'Income', 'Expenses', 'Net transfers', 'No accounts selected or configured.'],
+  tr: ['Nakit bakiyesi tahmini', 'Hane hesapları · ay sonu tahminleri', 'Toplam', 'En düşük', 'Eşik', 'Gelirler', 'Giderler', 'Net transferler', 'Seçili veya yapılandırılmış hesap yok.'],
   it: ['Proiezione liquidità', 'Conti familiari · stime di fine mese', 'Totale', 'Minimo', 'Soglia', 'Entrate', 'Uscite', 'Trasferimenti netti', 'Nessun conto selezionato o configurato.'],
   es: ['Proyección de liquidez', 'Cuentas del hogar · estimaciones de fin de mes', 'Total', 'Mínimo', 'Umbral', 'Ingresos', 'Gastos', 'Transferencias netas', 'No hay cuentas seleccionadas o configuradas.'],
   fr: ['Projection de trésorerie', 'Comptes du foyer · estimations de fin de mois', 'Total', 'Minimum', 'Seuil', 'Revenus', 'Dépenses', 'Virements nets', 'Aucun compte sélectionné ou configuré.'],
@@ -40,7 +41,7 @@ export function renderLiquidity(data, config, locale, money) {
   const y = value => top + (max - Number(value)) * (height-top-bottom)/(max-min)
   const monthLabel = key => {
     const [year, month] = String(key).split('-').map(Number)
-    return new Intl.DateTimeFormat(locale, { month: 'short', year: '2-digit' }).format(new Date(year, month - 1, 1))
+    return new Intl.DateTimeFormat(locale?.replace('_', '-'), { month: 'short', year: '2-digit' }).format(new Date(year, month - 1, 1))
   }
   const grid = Array.from({ length: 5 }, (_, i) => {
     const value = min + (max-min)*i/4

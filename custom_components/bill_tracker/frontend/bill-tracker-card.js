@@ -39,10 +39,16 @@ const BOOTSTRAP_TEXT = {
     editorLoading: 'A carregar o editor do Billy…',
     editorError: 'Não foi possível carregar o editor do Billy',
   },
+  tr: {
+    loading: 'Billy yükleniyor…',
+    frontendError: 'Billy arayüzü yüklenemedi',
+    editorLoading: 'Billy düzenleyicisi yükleniyor…',
+    editorError: 'Billy düzenleyicisi yüklenemedi',
+  },
 }
 
-function bootstrapText(key) {
-  const raw = String(navigator.language || 'en')
+function bootstrapText(key, hass) {
+  const raw = String(hass?.language || hass?.locale?.language || navigator.language || 'en')
     .toLowerCase()
     .split(/[-_]/)[0]
   const language = BOOTSTRAP_TEXT[raw] ? raw : 'en'
@@ -115,6 +121,7 @@ class BillyCardHost extends HTMLElement {
   set hass(hass) {
     this._hass = hass
     if (this._inner) this._inner.hass = hass
+    else if (this._loading) this._renderLoading()
     else this._ensureImplementation()
   }
 
@@ -154,8 +161,8 @@ class BillyCardHost extends HTMLElement {
   _renderLoading() {
     if (!this.shadowRoot || this._inner) return
     const message = this._loadError
-      ? `${bootstrapText('frontendError')}: ${this._escape(this._loadError)}`
-      : bootstrapText('loading')
+      ? `${bootstrapText('frontendError', this._hass)}: ${this._escape(this._loadError)}`
+      : bootstrapText('loading', this._hass)
     this.shadowRoot.innerHTML = `<ha-card><div style="padding:20px">${message}</div></ha-card>`
   }
 
@@ -194,6 +201,7 @@ class BillyCardEditorHost extends HTMLElement {
   set hass(hass) {
     this._hass = hass
     if (this._inner) this._inner.hass = hass
+    else if (this._loading) this._renderLoading()
   }
 
   async _ensureImplementation() {
@@ -221,8 +229,8 @@ class BillyCardEditorHost extends HTMLElement {
   _renderLoading() {
     if (!this.shadowRoot || this._inner) return
     const message = this._loadError
-      ? `${bootstrapText('editorError')}: ${this._escape(this._loadError)}`
-      : bootstrapText('editorLoading')
+      ? `${bootstrapText('editorError', this._hass)}: ${this._escape(this._loadError)}`
+      : bootstrapText('editorLoading', this._hass)
     this.shadowRoot.innerHTML = `<div style="padding:16px;color:var(--primary-text-color)">${message}</div>`
   }
 

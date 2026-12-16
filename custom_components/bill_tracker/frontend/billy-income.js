@@ -3,12 +3,12 @@ import './billy-accounts.js?v=0.22.0-r1'
 // The IDs and persisted English names stay stable across language changes.
 // Only built-in categories that still have their original name are translated.
 const DEFAULT_INCOME_CATEGORY_NAMES = {
-  salary: { en: 'Salary', it: 'Stipendio', es: 'Sueldo', fr: 'Salaire', de: 'Gehalt', pt: 'Salário' },
-  pension: { en: 'Pension', it: 'Pensione', es: 'Pensión', fr: 'Pension', de: 'Rente', pt: 'Pensão' },
-  rent: { en: 'Rental income', it: 'Entrate da affitto', es: 'Ingresos por alquiler', fr: 'Revenus locatifs', de: 'Mieteinnahmen', pt: 'Rendimentos de aluguer' },
-  bonus: { en: 'Bonus', it: 'Premi e bonus', es: 'Primas y bonus', fr: 'Primes et bonus', de: 'Prämien und Boni', pt: 'Prémios e bónus' },
-  refund: { en: 'External refund', it: 'Rimborso esterno', es: 'Reembolso externo', fr: 'Remboursement externe', de: 'Externe Rückerstattung', pt: 'Reembolso externo' },
-  other: { en: 'Other income', it: 'Altre entrate', es: 'Otros ingresos', fr: 'Autres revenus', de: 'Sonstige Einnahmen', pt: 'Outros rendimentos' },
+  salary: { en: 'Salary', it: 'Stipendio', es: 'Sueldo', fr: 'Salaire', de: 'Gehalt', pt: 'Salário', tr: 'Maaş' },
+  pension: { en: 'Pension', it: 'Pensione', es: 'Pensión', fr: 'Pension', de: 'Rente', pt: 'Pensão', tr: 'Emekli maaşı' },
+  rent: { en: 'Rental income', it: 'Entrate da affitto', es: 'Ingresos por alquiler', fr: 'Revenus locatifs', de: 'Mieteinnahmen', pt: 'Rendimentos de aluguer', tr: 'Kira geliri' },
+  bonus: { en: 'Bonus', it: 'Premi e bonus', es: 'Primas y bonus', fr: 'Primes et bonus', de: 'Prämien und Boni', pt: 'Prémios e bónus', tr: 'Prim ve ikramiye' },
+  refund: { en: 'External refund', it: 'Rimborso esterno', es: 'Reembolso externo', fr: 'Remboursement externe', de: 'Externe Rückerstattung', pt: 'Reembolso externo', tr: 'Harici iade' },
+  other: { en: 'Other income', it: 'Altre entrate', es: 'Otros ingresos', fr: 'Autres revenus', de: 'Sonstige Einnahmen', pt: 'Outros rendimentos', tr: 'Diğer gelirler' },
 }
 const TRANSLATIONS = {
   en: {
@@ -50,6 +50,44 @@ const TRANSLATIONS = {
     transferEmpty: 'No internal transfers recorded.',
     confirmTransferDelete: 'Delete this internal transfer? The balances will be recalculated.',
     noBank: 'Manual balances only. Billy never connects to your bank.',
+  },
+  tr: {
+    title: 'Gelirler', subtitle: 'Banka bağlantısı kurmadan alınan gelirleri ve düzenli gelir tahminlerini takip edin.',
+    rulesSubtitle: 'Düzenli gelir planlarını ve gelecekte beklenen gelirleri yönetin.',
+    add: 'Gelir ekle', recurring: 'Düzenli gelirler', categories: 'Gelir kategorileri',
+    oneTime: 'Gelir kayıtları', planned: 'Düzenli gelir planları', received: 'Alındı', pending: 'Bekleniyor',
+    yearly: 'Bu yıl alınan', monthly: 'Bu ay alınan', expected: 'Bu ay beklenen',
+    empty: 'Henüz gelir kaydı yok.', noRules: 'Henüz düzenli gelir planı oluşturulmadı.',
+    name: 'Açıklama', category: 'Kategori', estimated: 'Tahmini tutar',
+    actual: 'Alınan gerçek tutar', expectedDate: 'Beklenen tarih', receivedDate: 'Alınma tarihi',
+    confirm: 'Alındı (onaylandı)', note: 'Not', save: 'Kaydet', cancel: 'İptal',
+    edit: 'Düzenle', remove: 'Sil', period: 'Sıklık', start: 'Başlangıç tarihi', end: 'Bitiş tarihi (isteğe bağlı)',
+    mode: 'Gelecek dönem tahmini', fixed: 'Sabit tahmin', last: 'Son onaylanan tutar',
+    average3: 'Son 3 tutarın ortalaması', average6: 'Son 6 tutarın ortalaması', average12: 'Son 12 tutarın ortalaması',
+    active: 'Etkin düzenli gelir', every: '{n} ayda bir',
+    valueHint: 'Ödemeyi aldıktan sonra ilgili kaydı diğer ayları etkilemeden düzeltebilirsiniz.',
+    incomeHint: 'Beklenen gelirler alınmış sayılmaz. Geliri onaylarken aldığınız net tutarı girin.',
+    confirmDelete: 'Bu gelir kaydı silinsin mi?', confirmRuleDelete: 'Bu düzenli gelir planı silinsin mi? Geçmiş kayıtlar korunacak.',
+    confirmCategoryDelete: 'Bu kategori silinsin mi?', catName: 'Kategori adı', color: 'Renk',
+    newCategory: 'Kategori oluştur', categoryInUse: 'Gelir kaydı bulunan kategoriler silinemez.',
+    editCategory: 'Kategoriyi düzenle', failed: 'İşlem başarısız oldu', search: 'Gelir ara…',
+    all: 'Tümü', rows: 'kayıt', next: 'Sonraki', previous: 'Önceki', noData: 'Eşleşen gelir yok.',
+    forecast: 'Tahmin', receivedOn: 'Alınma tarihi', categoryMissing: 'Önce bir gelir kategorisi oluşturun.',
+    accounts: 'Hesaplar', account: 'Hesap', checking: 'Vadesiz hesap', savings: 'Birikim hesabı',
+    totalBalance: 'Takip edilen toplam bakiye', openingBalance: 'Açılış bakiyesi',
+    openingDate: 'Açılış bakiyesi tarihi', configureAccounts: 'Açılış bakiyelerini ayarla',
+    editAccounts: 'Açılış bakiyelerini düzenle', saveAccounts: 'Açılış bakiyelerini kaydet',
+    unconfiguredAccounts: 'Nakit durumunuzu takip etmeye başlamak için vadesiz hesabınızın ve birikim hesabınızın açılış bakiyelerini girin.',
+    accountHelp: 'Vadesiz hesabın bakiyesini yalnızca onaylanan gelirler ve ödenen faturalar değiştirir. Birikim hesabının bakiyesi yalnızca hesaplar arası transferlerle değişir. Bekleyen faturalar, tahmini gelirler, düzenli gider planları ve geri ödemeler bu bakiyeleri etkilemez.',
+    openingHelp: 'Bakiyeler belirtilen günün başlangıcı itibarıyla girilir. Önceki işlemler açılış bakiyelerine zaten dahildir.',
+    internalTransfer: 'Hesaplar arası transfer', transferHistory: 'Hesaplar arası transferler',
+    transferHelp: 'Transfer, iki hesabınız arasında para aktarır. Gelir veya gider oluşturmaz.',
+    sourceAccount: 'Kaynak hesap', destinationAccount: 'Hedef hesap',
+    transferDate: 'Transfer tarihi', transferAmount: 'Tutar',
+    transferTo: 'Hedef: {account}', newTransfer: 'Para aktar',
+    transferEmpty: 'Henüz hesaplar arası transfer kaydedilmedi.',
+    confirmTransferDelete: 'Bu hesaplar arası transfer silinsin mi? Bakiyeler yeniden hesaplanacak.',
+    noBank: 'Bakiyeler yalnızca elle girilir. Billy bankanıza hiçbir zaman bağlanmaz.',
   },
   it: {
     title: 'Entrate', subtitle: 'Registra incassi e previsioni ricorrenti, senza collegamenti bancari.',
@@ -125,6 +163,7 @@ class BillyIncome extends HTMLElement {
     if (this._data) this._render()
   }
   set hass(value) {
+    const previousLanguage = this._language()
     const changed = this._hass?.connection && this._hass.connection !== value?.connection
     const initial = !this._hass
     this._hass = value
@@ -132,22 +171,23 @@ class BillyIncome extends HTMLElement {
     if (changed) { this._unsubscribe?.(); this._unsubscribe = null }
     if (initial || changed) this._subscribe()
     if (initial || changed || !this._data) this._load()
+    else if (previousLanguage !== this._language()) this._render()
   }
   get hass() { return this._hass }
   connectedCallback() { this._subscribe(); this._load() }
   disconnectedCallback() { this._unsubscribe?.(); this._unsubscribe = null }
   _language() {
-    return String(this._hass?.language || 'en').split(/[-_]/)[0].toLowerCase()
+    return String(this._hass?.language || this._hass?.locale?.language || 'en').split(/[-_]/)[0].toLowerCase()
   }
   _t(key, vars = {}) {
     const language = this._language()
-    let text = (TRANSLATIONS[language] || TRANSLATIONS.en)[key] || TRANSLATIONS.en[key] || key
+    let text = TRANSLATIONS[language]?.[key] || (language !== 'tr' && TRANSLATIONS.en[key]) || key
     for (const [name, value] of Object.entries(vars)) text = text.replaceAll(`{${name}}`, String(value))
     return text
   }
   _money(number) {
     try {
-      return new Intl.NumberFormat(this._hass?.locale?.language || 'en', {
+      return new Intl.NumberFormat((this._hass?.locale?.language || this._hass?.language || 'en').replace('_', '-'), {
         style: 'currency', currency: this._data?.currency || 'EUR',
       }).format(Number(number || 0))
     } catch (_error) { return `${Number(number || 0).toFixed(2)} ${this._data?.currency || 'EUR'}` }
@@ -186,9 +226,9 @@ class BillyIncome extends HTMLElement {
   _categoryName(category) {
     if (!category) return ''
     const labels = DEFAULT_INCOME_CATEGORY_NAMES[category.id]
-    return labels && category.name === labels.en
-      ? (labels[this._language()] || labels.en)
-      : (category.name || '')
+    if (!labels || category.name !== labels.en) return category.name || ''
+    const language = this._language()
+    return labels[language] || (language === 'tr' ? '' : labels.en)
   }
   _categoryOptions(selected) {
     return (this._data?.income_categories || []).map((item) =>

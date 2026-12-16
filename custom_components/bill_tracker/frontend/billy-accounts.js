@@ -5,6 +5,7 @@ const ACCOUNT_TEXT = {
     intro: 'Manage your accounts and internal transfers without bank connections.',
     addAccount: 'Add account', editAccount: 'Edit account',
     accountName: 'Account name', accountType: 'Account type',
+    accountNameExample: 'e.g. Joint account',
     payer: 'Owner (payer)', choosePayer: 'Select a payer',
     noPayers: 'Create a payer in Settings before adding an account.',
     defaultAccount: 'Default for new bills and income',
@@ -75,6 +76,83 @@ const ACCOUNT_TEXT = {
     noAccountExpenses: 'No paid expenses have been recorded for this account.',
     closeAccountExpenses: 'Close expense history',
     moreAccountExpenses: 'Show more expenses ({shown} of {total})',
+  },
+  tr: {
+    title: 'Hesaplar',
+    intro: 'Banka bağlantısı kurmadan hesaplarınızı ve hesaplar arası transferlerinizi yönetin.',
+    addAccount: 'Hesap ekle', editAccount: 'Hesabı düzenle',
+    accountName: 'Hesap adı', accountType: 'Hesap türü',
+    accountNameExample: 'Örn. Ortak hesap',
+    payer: 'Hesap sahibi (ödeyen)', choosePayer: 'Ödeyen seçin',
+    noPayers: 'Hesap eklemeden önce Ayarlar bölümünden bir ödeyen ekleyin.',
+    defaultAccount: 'Yeni faturalar ve gelirler için varsayılan hesap',
+    setDefault: 'Varsayılan olarak ayarla', deleteAccount: 'Hesabı sil',
+    confirmDeleteAccount: 'Bu hesap silinsin mi? İşlem kaydı bulunan hesaplar silinemez.',
+    checking: 'Vadesiz hesap', savings: 'Birikim hesabı', cash: 'Nakit',
+    prepaid: 'Ön ödemeli kart', investment: 'Yatırım hesabı', other: 'Diğer',
+    total: 'Toplam bakiye',
+    openingDate: 'Açılış tarihi',
+    openingBalance: 'Açılış bakiyesi',
+    adjustBalance: 'Güncel bakiyeyi düzenle', currentBalance: 'Güncel bakiye',
+    adjustmentHelp: 'Güncel bakiyeyi girin. Aradaki fark, önceki işlemler değişmeden bugünün tarihiyle elle girilen gelir veya gider olarak kaydedilir.',
+    adjustmentNote: 'Neden (isteğe bağlı)',
+    adjustmentUnchanged: 'Bakiye değişmedi. Yeni bir hesap hareketi kaydedilmeyecek.',
+    adjustmentInPreview: 'Elle kaydedilecek gelir: {amount}',
+    adjustmentOutPreview: 'Elle kaydedilecek gider: {amount}',
+    manualIncome: 'Elle girilen gelir',
+    manualExpense: 'Elle girilen gider',
+    setOpening: 'İlk hesabınızı oluşturun',
+    editOpening: 'Hesabı düzenle',
+    setupHelp: 'İstediğiniz kadar hesap oluşturabilirsiniz. Her hesap için ad, tür, açılış tarihi ve açılış bakiyesi girin.',
+    dateHelp: 'Bu tarihten önceki tüm işlemler açılış bakiyelerine zaten dahildir.',
+    scopeHelp: 'Bakiyelere onaylanan gelirler, ödenen faturalar, tamamlanan transferler ve elle yapılan bakiye düzeltmeleri dahildir. Elle yapılan düzeltmeler faturaları, gelir geçmişini veya harcama raporlarını değiştirmez. Planlanan giderler, ödenmemiş faturalar, tahminler ve geri ödemeler bakiyeye dahil edilmez. Bir hesaba atanmamış eski hareketler için veri aktarımında belirlenen varsayılan hesap kullanılır.',
+    transfer: 'Hesaplar arası transfer',
+    addTransfer: 'Transfer kaydet',
+    addRecurringTransfer: 'Transfer planla', recurringTransfers: 'Düzenli transferler',
+    accountId: 'Hesap kimliği (otomasyonlar için)', destination: 'Hedef hesap',
+    nextDue: 'Bir sonraki son ödeme tarihi', startDate: 'İlk transfer tarihi', endDate: 'Bitiş tarihi (isteğe bağlı)',
+    cadence: 'Sıklık', everyMonths: '{n} ayda bir', monthly: 'Aylık', yearly: 'Yıllık',
+    autoRegister: 'Son ödeme tarihinde otomatik olarak kaydet', active: 'Etkin', paused: 'Duraklatıldı',
+    manual: 'Elle onay', automatic: 'Otomatik', completed: 'Tamamlandı',
+    recordDue: 'Kaydet', skipDue: 'Atla', confirmSkip: 'Bu seferki transfer atlansın mı?',
+    confirmDeleteRule: 'Bu plan silinsin mi? Kaydedilmiş transferler korunacak.',
+    recurringTransferHelp: 'Yalnızca kaydedilen transferler bakiyeleri etkiler. Sistem yeniden başlatıldığında otomatik planlardaki tarihi geçmiş transferler de kaydedilir.',
+    direction: 'Kaynak hesap',
+    to: 'Hedef: {name}',
+    date: 'Transfer tarihi',
+    amount: 'Tutar',
+    note: 'Not (isteğe bağlı)',
+    transferHelp: 'Gelir veya gider oluşturmadan iki hesap arasında para aktarır.',
+    history: 'Hesap hareketleri',
+    historyHelp: 'Transferler ve elle yapılan gelir ve gider düzeltmeleri tarihe göre sıralanır.',
+    empty: 'Henüz transfer veya elle girilmiş bir hesap hareketi yok.',
+    edit: 'Düzenle',
+    remove: 'Sil',
+    save: 'Kaydet',
+    cancel: 'İptal',
+    confirmRemove: 'Bu transfer silinsin mi? Bakiyeleriniz yeniden hesaplanacak.',
+    incoming: 'Onaylanan gelirler',
+    outgoing: 'Ödenen faturalar',
+    asOf: '{date} itibarıyla bakiye',
+    needsTwo: 'Hesaplar arası transfer kaydetmek için en az iki hesap oluşturun.',
+    accountError: 'Hesap kaydedilemedi.',
+    manageAccounts: 'Hesapları Ayarlar bölümünden yönet',
+    filterOutgoing: '{name} hesabından yapılan çıkışları göster',
+    filterAccount: 'Hesaba göre filtrele',
+    filterDirection: 'Yön',
+    allAccounts: 'Tüm hesaplar',
+    allDirections: 'Tüm yönler',
+    outgoingTransfers: 'Giden',
+    incomingTransfers: 'Gelen',
+    noMatches: 'Bu filtrelere uyan hesap hareketi yok.',
+    loading: 'Hesaplar yükleniyor…',
+    accountExpenses: '{name} hesabından ödenen giderler',
+    accountExpensesHelp: 'Ödenen faturalar ve kaydedilen düzenli ödemeler. Transferler ve elle yapılan bakiye düzeltmeleri aşağıda ayrıca listelenir.',
+    billExpense: 'Fatura',
+    recurringExpense: 'Düzenli ödeme',
+    noAccountExpenses: 'Bu hesaptan ödenen bir gider henüz kaydedilmedi.',
+    closeAccountExpenses: 'Gider geçmişini kapat',
+    moreAccountExpenses: 'Daha fazla gider göster ({shown}/{total})',
   },
   it: {
     title: 'Conti',
@@ -154,6 +232,7 @@ const ACCOUNT_TEXT = {
   },
 }
 const ACCOUNT_OWNER_TEXT = {
+  tr: ACCOUNT_TEXT.tr,
   es: { payer: 'Titular (pagador)', choosePayer: 'Selecciona un pagador', noPayers: 'Crea primero un pagador en Ajustes.',
     manageAccounts: 'Gestionar cuentas en Ajustes', filterOutgoing: 'Ver transferencias salientes de {name}',
     filterAccount: 'Filtrar por cuenta', filterDirection: 'Dirección', allAccounts: 'Todas las cuentas',
@@ -285,6 +364,7 @@ class BillyAccounts extends HTMLElement {
     if (this._data) this._render()
   }
   set hass(value) {
+    const previousLanguage = this._language()
     const previousConnection = this._hass?.connection
     this._hass = value
     if (!this.isConnected) return
@@ -293,6 +373,7 @@ class BillyAccounts extends HTMLElement {
       this._subscribe()
       this._load()
     } else if (!this._data && !this._loading && !this._error) this._load()
+    else if (previousLanguage !== this._language()) this._render()
   }
   set data(value) { this._data = value; this._render() }
   connectedCallback() {
@@ -358,15 +439,19 @@ class BillyAccounts extends HTMLElement {
       bubbles: true, composed: true, detail: { view: 'settings', section: 'accounts' },
     }))
   }
+  _language() {
+    return String(this._hass?.language || this._hass?.locale?.language || 'en').split(/[-_]/)[0].toLowerCase()
+  }
   _t(key, replacements = {}) {
-    const language = String(this._hass?.language || 'en').split('-')[0].toLowerCase()
-    let result = (ACCOUNT_TEXT[language] || ACCOUNT_OWNER_TEXT[language] || ACCOUNT_TEXT.en)[key] || ACCOUNT_TEXT.en[key] || key
+    const language = this._language()
+    const labels = ACCOUNT_TEXT[language] || ACCOUNT_OWNER_TEXT[language] || ACCOUNT_TEXT.en
+    let result = labels[key] || (language !== 'tr' && ACCOUNT_TEXT.en[key]) || key
     for (const [name, value] of Object.entries(replacements)) result = result.replaceAll(`{${name}}`, String(value))
     return result
   }
   _money(amount) {
     try {
-      return new Intl.NumberFormat(this._hass?.locale?.language || 'en', {
+      return new Intl.NumberFormat((this._hass?.locale?.language || this._hass?.language || 'en').replace('_', '-'), {
         style: 'currency', currency: this._data?.currency || 'EUR',
       }).format(Number(amount || 0))
     } catch (_error) {
@@ -738,12 +823,20 @@ class BillyAccounts extends HTMLElement {
     const row = (this._data?.accounts || []).find((item) => item.id === id)
     const payers = this._data?.payers || []
     if (!payers.length) return
+    // A datalist displays its values, so map Turkish labels back to the stored IDs on save.
+    const kinds = ['checking', 'savings', 'cash', 'prepaid', 'investment', 'other']
+    const typeValue = (kind) => this._language() === 'tr' && kinds.includes(kind) ? this._t(kind) : kind
+    const typeId = (value) => {
+      // An existing custom type can have the same text as a translated suggestion.
+      if (value === row?.account_type) return value
+      return kinds.find(kind => typeValue(kind) === value) || value
+    }
     this._modal(`<form>
       <h2>${e(this._t(row ? 'editAccount' : 'addAccount'))}</h2>
       <p class="hint">${e(this._t('dateHelp'))}</p>
       <div class="fields">
         <label>${e(this._t('accountName'))}
-          <input name="name" maxlength="90" required value="${e(row?.name || '')}" placeholder="e.g. Joint account"></label>
+          <input name="name" maxlength="90" required value="${e(row?.name || '')}" placeholder="${e(this._t('accountNameExample'))}"></label>
         <label>${e(this._t('payer'))}
           <select name="payer_id" required>
             ${row ? '' : `<option value="" selected disabled>${e(this._t('choosePayer'))}</option>`}
@@ -751,10 +844,10 @@ class BillyAccounts extends HTMLElement {
               `<option value="${e(payer.id)}" ${payer.id === row?.payer_id ? 'selected' : ''}>${e(payer.name)}</option>`).join('')}
           </select></label>
         <label>${e(this._t('accountType'))}
-          <input name="account_type" maxlength="50" required list="account-types" value="${e(row?.account_type || 'checking')}">
+          <input name="account_type" maxlength="50" required list="account-types" value="${e(typeValue(row?.account_type || 'checking'))}">
           <datalist id="account-types">
-            ${['checking', 'savings', 'cash', 'prepaid', 'investment', 'other'].map((kind) =>
-              `<option value="${kind}" label="${e(this._t(kind))}"></option>`).join('')}
+            ${kinds.map((kind) =>
+              `<option value="${e(typeValue(kind))}" label="${e(this._t(kind))}"></option>`).join('')}
           </datalist>
         </label>
         <label>${e(this._t('openingDate'))}
@@ -772,7 +865,7 @@ class BillyAccounts extends HTMLElement {
       ...(row ? { account_id: row.id } : {}),
       name: String(data.get('name') || '').trim(),
       payer_id: String(data.get('payer_id') || ''),
-      account_type: String(data.get('account_type') || '').trim(),
+      account_type: typeId(String(data.get('account_type') || '').trim()),
       opening_date: String(data.get('opening_date') || ''),
       opening_balance: Number(data.get('opening_balance')),
       make_default: data.get('make_default') === 'on',

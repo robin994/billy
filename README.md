@@ -37,7 +37,7 @@ Billy is an open-source Home Assistant custom integration for organizing househo
 | **Automatic bill parsing** | Use Home Assistant IMAP sources and community YAML parsers to extract supported invoices from emails and PDFs. |
 | **Parser community** | Discover providers across multiple countries, install and test parsers, share your own, and provide version-scoped feedback. |
 | **Cash balance projection** | Month-end balances per account and household total, with expected cash movements and Home Assistant sensors. |
-| **Native Home Assistant UI** | A dedicated `/billy` sidebar with eight compact Lovelace dashboard widgets, localized in six languages. |
+| **Native Home Assistant UI** | A dedicated `/billy` sidebar with eight compact Lovelace dashboard widgets, localized in seven languages including Turkish. |
 
 ## Explore Billy
 

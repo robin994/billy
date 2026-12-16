@@ -13,7 +13,7 @@ function fixture(t) {
   })
   t.after(() => dom.window.close())
   dom.window.console.info = () => {}
-  dom.window.eval(read('billy-extra-i18n.js') + '\n' + read('billy-cashflow.js') + '\n' + read('billy-widgets.js'))
+  dom.window.eval(['bill-tracker-i18n.js', 'billy-extra-i18n.js', 'billy-cashflow.js', 'billy-widgets.js'].map(read).join('\n'))
   const widget = (tag, config = {}) => {
     const card = dom.window.document.createElement(tag)
     card.setConfig(config)
@@ -33,6 +33,30 @@ const response = currentMonth => ({
     recurring_monthly_equivalent: 70,
     reimbursement_total: 15,
   },
+})
+
+test('Turkish breakdown keeps distinct IDs separate when their display labels coincide', async t => {
+  const f = fixture(t)
+  const card = f.widget('billy-breakdown-card')
+  f.dom.window.document.body.append(card)
+  const now = new Date()
+  const paid = { paid: true, paid_year: now.getFullYear(), paid_month: now.getMonth() + 1 }
+  const power = { ...paid, category_id: 'electricity', category: 'Elettricità' }
+  card.hass = {
+    language: 'tr-TR',
+    callWS: async () => ({
+      expenses: [
+        { ...power, amount: 40 }, { ...power, amount: 10 },
+        { ...paid, category_id: 'custom', category: 'Elektrik', amount: 25 },
+      ],
+      current_month_recurring: [{ id: 'electricity', name: 'Elektrik', amount: 15 }],
+    }),
+  }
+  await settled()
+  const rows = Array.from(card.shadowRoot.querySelectorAll('.row'), row => [
+    row.querySelector('.name').textContent, row.querySelector('.price').textContent,
+  ])
+  assert.deepEqual(rows, [50, 25, 15].map(amount => ['Elektrik', card.money(amount)]))
 })
 
 test('Summary does not replace its loading shell on the initial hass assignment', async t => {

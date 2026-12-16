@@ -1,0 +1,224 @@
+{
+  "title": "Fatura Takibi",
+  "config": {
+    "abort": {
+      "already_configured": "Fatura Takibi zaten yapılandırılmış."
+    },
+    "step": {
+      "user": {
+        "title": "Fatura Takibi",
+        "description": "Yerel fatura veritabanını oluşturun ve pano kartını etkinleştirin."
+      }
+    }
+  },
+  "options": {
+    "abort": {
+      "not_setup": "Fatura Takibi yüklenmedi. Home Assistant'ı yeniden başlatıp tekrar deneyin.",
+      "category_not_found": "Seçilen fatura türü artık mevcut değil.",
+      "payer_not_found": "Seçilen ödeyen artık mevcut değil.",
+      "parser_not_setup": "Billy'nin otomatik ayrıştırma sistemi yüklenmedi. Home Assistant'ı yeniden başlatıp tekrar deneyin.",
+      "parser_not_found": "Seçilen ayrıştırıcı artık mevcut değil.",
+      "custom_parser_not_found": "Seçilen ayrıştırıcı özel bir ayrıştırıcı değil."
+    },
+    "error": {
+      "invalid_category": "Fatura türü bilgilerini kontrol edin. Ad, tekrarlama sıklığı, varsayılan ödeyen veya renk geçersiz olabilir.",
+      "category_in_use": "Bu fatura türüne ait geçmiş kayıtlar olduğu için türü silemezsiniz. Bunun yerine devre dışı bırakın.",
+      "invalid_payer": "Ödeyenin adını ve varsayılan payını kontrol edin. Bu adda bir ödeyen zaten mevcut olabilir.",
+      "payer_in_use": "Bu ödeyen faturalarda, varsayılan fatura ayarlarında veya geri ödemelerde kullanılıyor. Silmek yerine devre dışı bırakın.",
+      "parser_catalog_error": "Billy, billy-parser deposundaki parser.json dosyasını indiremedi veya doğrulayamadı.",
+      "parser_install_error": "Ayrıştırıcı indirilemedi veya kurulamadı. Sağlama toplamını, şemayı ve Billy ile uyumluluğunu kontrol edin.",
+      "custom_parser_error": "Özel YAML ayrıştırıcısı geçersiz veya desteklenmeyen bir komut kullanıyor."
+    },
+    "step": {
+      "init": {
+        "title": "Fatura Takibi ayarları",
+        "menu_options": {
+          "add_payer": "Ödeyen ekle",
+          "manage_payer": "Ödeyenleri yönet",
+          "add_category": "Fatura türü ekle",
+          "manage_category": "Fatura türlerini yönet",
+          "automatic_parsing": "Otomatik fatura ayrıştırma",
+          "done": "Bitti",
+          "support": "Billy'yi destekle"
+        }
+      },
+      "automatic_parsing": {
+        "title": "Otomatik fatura ayrıştırma",
+        "menu_options": {
+          "parser_sources": "E-posta kaynakları",
+          "parser_manager": "Ayrıştırıcı yönetimi",
+          "custom_parser": "Özel ayrıştırıcı oluştur",
+          "parser_imports": "İnceleme bekleyen faturalar",
+          "init": "Geri"
+        }
+      },
+      "parser_sources": {
+        "title": "E-posta kaynakları",
+        "description": "Billy'nin izleyebileceği Home Assistant IMAP kayıtlarını seçin. Billy önce gönderen ve konu bilgilerini kurulu ayrıştırıcıların ön filtreleriyle karşılaştırır. Yalnızca eşleşme olursa e-posta içeriğini veya PDF dosyasını alır. Ayrıştırıcı deposuna hiçbir veri gönderilmez. Listede IMAP kaydı yoksa önce IMAP entegrasyonunu ekleyin. Durum: {imap_status}.",
+        "data": {
+          "entry_ids": "İzin verilen IMAP hesapları ve klasörleri"
+        }
+      },
+      "parser_refresh": {
+        "title": "Ayrıştırıcı kataloğunu yenile",
+        "description": "[billy-parser]({parser_project_url}) deposundan parser.json dosyasını indirip doğrulayın. Ayrıştırıcıların YAML dosyaları yalnızca ilgili ayrıştırıcıyı kurmayı seçtiğinizde indirilir."
+      },
+      "parser_catalog": {
+        "title": "Ayrıştırıcı kataloğu",
+        "description": "Kurmak veya güncellemek istediğiniz ayrıştırıcıyı seçin. Billy, indirilen dosyanın boyutunu ve SHA-256 sağlama toplamını, ayrıca ayrıştırıcının kimliğini ve sürümünü doğrular.",
+        "data": {
+          "parser_id": "Ayrıştırıcı"
+        }
+      },
+      "parser_install": {
+        "title": "Ayrıştırıcıyı kur: {name}",
+        "description": "Sağlayıcı: {provider}. Bu ayrıştırıcıyı Billy'deki fatura türlerinizden biriyle eşleştirin. Otomatik içe aktarma varsayılan olarak kapalıdır. Kapalıyken ayrıştırılan faturalar incelemenizi bekler.",
+        "data": {
+          "category_id": "Billy'deki fatura türü",
+          "enabled": "Ayrıştırıcıyı etkinleştir",
+          "auto_import": "Doğrulanan faturaları otomatik olarak içe aktar"
+        }
+      },
+      "manage_parser": {
+        "title": "Kurulu ayrıştırıcılar",
+        "data": {
+          "parser_id": "Ayrıştırıcı",
+          "action": "İşlem"
+        }
+      },
+      "edit_parser": {
+        "title": "Ayrıştırıcıyı yapılandır: {name}",
+        "description": "Otomatik içe aktarma yalnızca e-posta ve PDF doğrulama sonuçları arasında çelişki yoksa çalışır.",
+        "data": {
+          "category_id": "Billy'deki fatura türü",
+          "enabled": "Ayrıştırıcıyı etkinleştir",
+          "auto_import": "Doğrulanan faturaları otomatik olarak içe aktar"
+        }
+      },
+      "delete_parser": {
+        "title": "Ayrıştırıcıyı kaldır: {name}",
+        "description": "Ayrıştırıcıyı kaldırmak daha önce içe aktarılan faturaları silmez."
+      },
+      "custom_parser": {
+        "title": "Özel ayrıştırıcı oluştur veya güncelle",
+        "description": "Billy ayrıştırıcı şemasının 1. sürümüne uygun bir YAML belgesi yapıştırın. Özel ayrıştırıcılar, topluluk ayrıştırıcılarıyla aynı kısıtlı bildirimsel motorla doğrulanır. Python, JavaScript ve kabuk komutları çalıştırılamaz, dosya sistemine veya ağdaki rastgele adreslere erişilemez.",
+        "data": {
+          "content": "Ayrıştırıcının YAML içeriği",
+          "category_id": "Billy'deki fatura türü",
+          "enabled": "Ayrıştırıcıyı etkinleştir",
+          "auto_import": "Doğrulanan faturaları otomatik olarak içe aktar"
+        }
+      },
+      "export_parser": {
+        "title": "Ayrıştırıcıyı dışa aktar: {name}",
+        "description": "[YAML dosyasını doğrudan indirebilir]({download_url}) ve paylaşmak isterseniz billy-parser deposuna kendiniz gönderebilirsiniz. `bill_tracker/parser/custom/export` WebSocket uç noktası da dosyayı Base64 biçiminde döndürür."
+      },
+      "parser_imports": {
+        "title": "İnceleme bekleyen faturalar",
+        "description": "Ayrıştırılan faturayı Billy'ye eklemek için onaylayın veya yok sayın. Seçenek yoksa inceleme bekleyen fatura bulunmuyor.",
+        "data": {
+          "import_id": "Ayrıştırılan fatura",
+          "action": "İşlem"
+        }
+      },
+      "add_payer": {
+        "title": "Ödeyen ekle",
+        "description": "Billy bir faturayı etkin ödeyenler arasında otomatik olarak paylaştırırken varsayılan payları ağırlık olarak kullanır.",
+        "data": {
+          "name": "Ad",
+          "share_percent": "Varsayılan pay (%)",
+          "paypal_me": "PayPal.Me kullanıcı adı veya bağlantısı",
+          "revolut": "Revolut Revtag",
+          "venmo": "Venmo kullanıcı adı",
+          "cashapp": "Cash App $Cashtag",
+          "preferred_payment_method": "Tercih edilen ödeme yöntemi",
+          "enabled": "Yeni faturalarda kullan"
+        }
+      },
+      "manage_payer": {
+        "title": "Ödeyeni yönet",
+        "data": {
+          "payer_id": "Ödeyen",
+          "action": "İşlem"
+        }
+      },
+      "edit_payer": {
+        "title": "Ödeyeni düzenle",
+        "description": "Devre dışı bırakılan ödeyenin tüm geçmişi korunur ancak ödeyen yeni otomatik paylaşımlara dahil edilmez.",
+        "data": {
+          "name": "Ad",
+          "share_percent": "Varsayılan pay (%)",
+          "paypal_me": "PayPal.Me kullanıcı adı veya bağlantısı",
+          "revolut": "Revolut Revtag",
+          "venmo": "Venmo kullanıcı adı",
+          "cashapp": "Cash App $Cashtag",
+          "preferred_payment_method": "Tercih edilen ödeme yöntemi",
+          "enabled": "Yeni faturalarda kullan"
+        }
+      },
+      "delete_payer": {
+        "title": "Ödeyeni sil: {name}",
+        "description": "Yalnızca hiçbir kayıtta kullanılmamış ödeyenleri silebilirsiniz."
+      },
+      "add_category": {
+        "title": "Fatura türü ekle",
+        "description": "Tekrarlama sıklığını, varsayılan ödeyeni, grafik rengini ve isteğe bağlı olarak tüketim birimini seçin. Tüketim bilgisi sayesinde Billy, sağlayıcı veya sözleşme değişikliklerini birim maliyete göre karşılaştırabilir.",
+        "data": {
+          "name": "Ad",
+          "interval_months": "Tekrarlama sıklığı",
+          "default_payer_id": "Varsayılan ödeyen",
+          "color": "Grafik rengi (#RRGGBB)",
+          "enabled": "Fatura seçim listesinde göster",
+          "consumption_unit": "Tüketim birimi (ör. kWh, m³)",
+          "default_provider": "Varsayılan sağlayıcı veya şirket",
+          "default_contract": "Varsayılan sözleşme veya tarife"
+        }
+      },
+      "manage_category": {
+        "title": "Fatura türünü yönet",
+        "data": {
+          "category_id": "Fatura türü",
+          "action": "İşlem"
+        }
+      },
+      "edit_category": {
+        "title": "Fatura türünü düzenle",
+        "description": "Yeni faturalarda varsayılan ödeyen önceden seçilir. Sözleşme değişikliğinden sağlanacak tasarrufu tahmin etmek için kWh veya m³ gibi bir tüketim birimi belirleyin. Fatura türünü devre dışı bırakırsanız geçmiş kayıtlar korunur.",
+        "data": {
+          "name": "Ad",
+          "interval_months": "Tekrarlama sıklığı",
+          "default_payer_id": "Varsayılan ödeyen",
+          "color": "Grafik rengi (#RRGGBB)",
+          "enabled": "Fatura seçim listesinde göster",
+          "consumption_unit": "Tüketim birimi (ör. kWh, m³)",
+          "default_provider": "Varsayılan sağlayıcı veya şirket",
+          "default_contract": "Varsayılan sözleşme veya tarife"
+        }
+      },
+      "delete_category": {
+        "title": "Fatura türünü sil: {name}",
+        "description": "Yalnızca geçmiş kaydı olmayan fatura türlerini silebilirsiniz."
+      },
+      "support": {
+        "title": "Billy'yi destekle",
+        "description": "Billy'yi yararlı buluyorsanız [⭐ GitHub'da projeye yıldız verebilir]({project_url}) veya [☕ PayPal.Me üzerinden bana bir kahve ısmarlayabilirsiniz]({support_url}). Her ikisi de tamamen isteğe bağlıdır. Billy'yi kullandığınız için teşekkürler!"
+      },
+      "parser_manager": {
+        "title": "Ayrıştırıcı yönetimi",
+        "description": "Ayrıştırıcıları kurmak, güncellemek, yapılandırmak veya kaldırmak için [ayrıştırıcı yönetimi sayfasını]({parser_manager_url}) açın. Bu sayfada ülkeye ve duruma göre filtreleme, arama ve sıralama yapabilirsiniz. Güncel olmayan ayrıştırıcılar ayrıca işaretlenir. İşiniz bittiğinde buraya dönün."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "total_bills": {
+        "name": "Fatura toplamı"
+      }
+    },
+    "update": {
+      "billy": {
+        "name": "Billy"
+      }
+    }
+  }
+}
