@@ -25,6 +25,10 @@ const HISTORY_TEXT = {
     amount: 'Amount',
     bill: 'Bill',
     recurring: 'Recurring expense',
+    prepaid: 'Advance payment',
+    prepaidRemaining: 'Available credit',
+    prepaidUsed: 'Allocated to due shares',
+    prepaidAllocations: 'Covered recurring charges',
     legacy: 'This older reimbursement predates itemized amounts; the items are known but their individual reimbursed amount was not stored.',
     unavailable: 'The original item details are no longer available.',
     undo: 'Undo reimbursement',
@@ -59,6 +63,10 @@ const HISTORY_TEXT = {
     amount: 'Tutar',
     bill: 'Fatura',
     recurring: 'Düzenli gider',
+    prepaid: 'Peşin ödeme',
+    prepaidRemaining: 'Kalan bakiye',
+    prepaidUsed: 'Kullanılan tutar',
+    prepaidAllocations: 'Karşılanan düzenli ödemeler',
     legacy: 'Bu eski geri ödemeye hangi kalemlerin dahil olduğu biliniyor ancak her kalem için geri ödenen tutar ayrı ayrı kaydedilmemiş.',
     unavailable: 'Orijinal kalem ayrıntılarına artık ulaşılamıyor.',
     undo: 'Geri ödemeyi geri al',
@@ -93,6 +101,10 @@ const HISTORY_TEXT = {
     amount: 'Importo',
     bill: 'Bolletta',
     recurring: 'Spesa ricorrente',
+    prepaid: 'Anticipo',
+    prepaidRemaining: 'Credito residuo',
+    prepaidUsed: 'Quota utilizzata',
+    prepaidAllocations: 'Mensilità compensate',
     legacy: 'Questo rimborso è precedente al dettaglio degli importi per voce: le voci sono note, ma il singolo importo rimborsato non era stato salvato.',
     unavailable: 'I dettagli delle voci originali non sono più disponibili.',
     undo: 'Annulla rimborso',
@@ -359,7 +371,20 @@ class BillyReimbursementHistory extends HTMLElement {
       archive_date: '',
       archive_items: Array.isArray(row.items) ? row.items : [],
     }))
-    return [...pending, ...this._manualRows(), ...completed]
+    const prepaid = (this._data?.prepayments || []).map(row => ({
+      ...row,
+      archive_key: `prepaid:${row.id}`,
+      archive_status: 'done',
+      archive_source: 'prepayment',
+      archive_date: row.created_at || '',
+      item_count: 1,
+      archive_items: [{
+        kind: 'prepayment', id: row.id, house_id: row.house_id,
+        amount: row.amount, label: row.recurring_name || this._t('recurring'),
+        date: String(row.created_at || '').slice(0, 10),
+      }],
+    }))
+    return [...pending, ...this._manualRows(), ...prepaid, ...completed]
   }
 
   _houseRows() {
@@ -455,7 +480,8 @@ class BillyReimbursementHistory extends HTMLElement {
   }
 
   _itemMeta(item) {
-    const parts = [item.kind === 'recurring' ? this._t('recurring') : this._t('bill')]
+    const parts = [item.kind === 'prepayment' ? this._t('prepaid')
+      : item.kind === 'recurring' ? this._t('recurring') : this._t('bill')]
     const home = (this._data?.houses || []).find(row => row.id === item.house_id)
     if (home) parts.push(home.name)
     if (item.category) parts.push(item.category)
@@ -532,7 +558,7 @@ class BillyReimbursementHistory extends HTMLElement {
           ${rows.length ? rows.map((row) => `
             <div class="history-item">
               <span class="state ${row.archive_status}">${hEscape(this._statusLabel(row.archive_status))}</span>
-              <div class="history-main"><strong>${hEscape(`${row.from_name} → ${row.to_name}`)}</strong><small>${hEscape(row.archive_status === 'done' ? this._dateTime(row.archive_date) : this._t('notDone'))}</small></div>
+              <div class="history-main"><strong>${hEscape(`${row.from_name} → ${row.to_name}`)}</strong><small>${hEscape(row.archive_source === 'prepayment' ? `${this._t('prepaid')} · ${this._dateTime(row.archive_date)}` : row.archive_status === 'done' ? this._dateTime(row.archive_date) : this._t('notDone'))}</small></div>
               <div class="history-count"><span>${hEscape(this._t('items'))}</span><strong>${Number(row.item_count || row.archive_items.length || 0)}</strong></div>
               <b class="history-amount">${row.amount === null ? '—' : hEscape(this._money(row.amount))}</b>
               <button class="secondary small" data-history-details="${hEscape(row.archive_key)}">${hEscape(this._t('open'))}</button>
@@ -582,15 +608,20 @@ class BillyReimbursementHistory extends HTMLElement {
         <div><span>${hEscape(this._t('when'))}</span><strong>${hEscape(row.archive_status === 'done' ? this._dateTime(row.archive_date) : this._t('notDone'))}</strong></div>
         <div><span>${hEscape(this._t('amount'))}</span><strong>${row.amount === null ? '—' : hEscape(this._money(row.amount))}</strong></div>
       </div>
+      ${row.archive_source === 'prepayment' ? `<div class="detail-summary">
+        <div><span>${hEscape(this._t('prepaidRemaining'))}</span><strong>${hEscape(this._money(row.remaining_amount))}</strong></div>
+        <div><span>${hEscape(this._t('prepaidUsed'))}</span><strong>${hEscape(this._money(row.used_amount))}</strong></div>
+      </div>` : ''}
       ${hasLegacyAmounts ? `<div class="legacy-note">${hEscape(this._t('legacy'))}</div>` : ''}
       ${row.scoped_partial ? `<div class="legacy-note">${hEscape(this._t('undoAllHouses'))}</div>` : ''}
       <div class="detail-list">
         ${items.length ? items.map((item) => `
           <div class="detail-row">
-            <div><strong>${hEscape(item.label || (item.kind === 'recurring' ? this._t('recurring') : this._t('bill')))}</strong><small>${hEscape(this._itemMeta(item))}</small></div>
+          <div><strong>${hEscape(item.label || (item.kind === 'prepayment' ? this._t('prepaid') : item.kind === 'recurring' ? this._t('recurring') : this._t('bill')))}</strong><small>${hEscape(this._itemMeta(item))}</small></div>
             <b>${item.amount === null || item.amount === undefined ? '—' : hEscape(this._money(item.amount))}</b>
           </div>`).join('') : `<div class="empty compact">${hEscape(this._t('unavailable'))}</div>`}
       </div>
+      ${row.archive_source === 'prepayment' && row.items?.length ? `<div class="history-note"><strong>${hEscape(this._t('prepaidAllocations'))}</strong></div><div class="detail-list">${row.items.map(item => `<div class="detail-row"><div><strong>${hEscape(row.recurring_name || this._t('recurring'))}</strong><small>${hEscape(this._date(item.date))}</small></div><b>${hEscape(this._money(item.amount))}</b></div>`).join('')}</div>` : ''}
       ${row.note ? `<div class="history-note">${hEscape(row.note)}</div>` : ''}
       <div class="modal-actions">
         <button type="button" class="secondary" id="history-cancel">${hEscape(this._t('cancel'))}</button>
@@ -621,10 +652,9 @@ class BillyReimbursementHistory extends HTMLElement {
             done: false,
           })
         } else {
-          await this._hass.callWS({
-            type: 'bill_tracker/settlement/delete',
-            settlement_id: row.id,
-          })
+          await this._hass.callWS(row.archive_source === 'prepayment'
+            ? { type: 'bill_tracker/prepayment/delete', prepayment_id: row.id }
+            : { type: 'bill_tracker/settlement/delete', settlement_id: row.id })
         }
         close()
         await this._load(false)

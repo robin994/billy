@@ -127,6 +127,30 @@ Recurring charges are included in the regular **forecast** on their exact due mo
 
 Provider bills and recurring rules remain separate concepts: a recurring rule predicts a cost; it does not mark a provider invoice as paid and it is not an email-parser result.
 
+### Advance reimbursements for recurring expenses (0.24.0)
+
+When someone has already transferred money for future shares of a recurring
+expense, open **Overview → User reimbursements → Record advance payment**.
+Choose the recurring expense, the person who sent the advance, the amount
+received, and an optional note. The recipient is the payer configured on that
+recurring expense. Billy accepts the advance even if the next reimbursement
+does not exist yet.
+
+The available credit is linked to that specific recurring expense, payer pair
+and house, **not** to unrelated bills. Each eligible due occurrence consumes
+credit automatically, oldest first; if the next share exceeds the remaining
+credit, only the uncovered difference appears as a debt. Changes in future
+monthly amounts are handled from the actual amount of each generated occurrence.
+Reopening the dashboard or restarting Home Assistant does not apply the credit
+twice.
+
+Overview and the **Balances** Lovelace card show outstanding credit separately
+from amounts still due. **Reimbursement history** contains the original advance,
+the shares it covered, and an **Undo** action. Undoing restores any uncovered
+reimbursement obligations while keeping provider-bill payment statuses intact.
+Credit transfers do not automatically post bank-account movements. To remove a
+recurring rule carrying an advance, undo its advance first.
+
 ### Default cost allocation by bill type
 
 Open **Settings → Bill types**, then create or edit a bill type. The default

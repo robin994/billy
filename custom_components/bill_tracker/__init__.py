@@ -199,6 +199,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         ws_payer_delete,
         ws_settlement_add,
         ws_settlement_delete,
+        ws_prepayment_add,
+        ws_prepayment_delete,
         ws_import_csv,
         ws_export,
         ws_export_recurring,
@@ -1506,6 +1508,48 @@ async def ws_settlement_delete(hass, connection, msg):
         deleted = await _manager(hass).async_delete_settlement(msg["settlement_id"])
     except RuntimeError as err:
         _ws_error(connection, msg, err, "not_configured")
+        return
+    connection.send_result(msg["id"], {"deleted": deleted})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "bill_tracker/prepayment/add",
+        vol.Required("from_payer_id"): str,
+        vol.Required("to_payer_id"): str,
+        vol.Required("recurring_id"): str,
+        vol.Required("amount"): vol.Coerce(float),
+        vol.Optional("note", default=""): vol.All(str, vol.Length(max=500)),
+    }
+)
+@websocket_api.async_response
+async def ws_prepayment_add(hass, connection, msg):
+    try:
+        credit = await _manager(hass).async_add_prepayment(
+            from_payer_id=msg["from_payer_id"],
+            to_payer_id=msg["to_payer_id"],
+            recurring_id=msg["recurring_id"],
+            amount=msg["amount"],
+            note=msg["note"],
+        )
+    except (ValueError, RuntimeError) as err:
+        _ws_error(connection, msg, err, "invalid_prepayment")
+        return
+    connection.send_result(msg["id"], credit)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "bill_tracker/prepayment/delete",
+        vol.Required("prepayment_id"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_prepayment_delete(hass, connection, msg):
+    try:
+        deleted = await _manager(hass).async_delete_prepayment(msg["prepayment_id"])
+    except (ValueError, RuntimeError) as err:
+        _ws_error(connection, msg, err, "invalid_prepayment")
         return
     connection.send_result(msg["id"], {"deleted": deleted})
 

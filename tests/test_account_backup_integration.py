@@ -65,6 +65,7 @@ class StorageHarness(Income.IncomeMixin, Accounts.AccountMixin):
         self.categories = []
         self.payers = [{"id": "owner", "name": "Owner"}]
         self.settlements = []
+        self.prepayments = []
         self.recurring_expenses = []
         self.recurring_occurrences = []
         self.recurring_payments = []
@@ -92,6 +93,9 @@ class StorageHarness(Income.IncomeMixin, Accounts.AccountMixin):
         pass
 
     def _migrate_settlements(self):
+        pass
+
+    def _migrate_prepayments(self):
         pass
 
     def _migrate_recurring_expenses(self):

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.24.0
+
+Released: 2026-12-19.
+
+- Issue [#34](https://github.com/robin994/billy/issues/34): record prepaid
+  reimbursements against a shared recurring expense before installments exist.
+  New due shares automatically consume the remaining credit in cents, including
+  partial coverage and changed monthly amounts; credit is scoped to the payer
+  pair, recurring rule and house, not unrelated bills.
+- Show remaining credit in Overview and the balances Lovelace card, with
+  an advance-payment form, allocation details and reversible history entries.
+- Keep advance payments separate from the provider-payment ledger, preserve
+  them across storage reloads and JSON backups, and reject deleting their
+  linked recurring rules until the advance is undone.
+- Add backend and frontend regression tests for allocation, partial amounts,
+  house scope, history and undo.
+
 ## 0.23.0
 
 Released: 2026-12-16.

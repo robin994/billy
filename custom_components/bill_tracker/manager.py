@@ -39,6 +39,7 @@ from .document_archive import (
 from .income import IncomeMixin
 from .localization import backend_labels
 from .accounts import AccountMixin, _cents, _value
+from .prepayments import project_prepayments, share_cents
 from .exporter import (
     csv_bytes,
     csv_template_bytes,
@@ -68,6 +69,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
         self.categories: list[dict[str, Any]] = []
         self.payers: list[dict[str, Any]] = []
         self.settlements: list[dict[str, Any]] = []
+        self.prepayments: list[dict[str, Any]] = []
         self.recurring_expenses: list[dict[str, Any]] = []
         self.recurring_occurrences: list[dict[str, Any]] = []
         self.recurring_payments: list[dict[str, Any]] = []
@@ -119,6 +121,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
         self.expenses = [dict(x) for x in data.get("expenses", [])]
         self.payers = [dict(x) for x in data.get("payers", [])]
         self.settlements = [dict(x) for x in data.get("settlements", [])]
+        self.prepayments = [dict(x) for x in data.get("prepayments", [])]
         self.recurring_expenses = [dict(x) for x in data.get("recurring_expenses", [])]
         self.recurring_occurrences = [dict(x) for x in data.get("recurring_occurrences", [])]
         self.recurring_payments = [dict(x) for x in data.get("recurring_payments", [])]
@@ -146,6 +149,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
         changed |= self._migrate_expenses()
         changed |= self._migrate_settlements()
         changed |= self._migrate_recurring_expenses()
+        changed |= self._migrate_prepayments()
         changed |= self._migrate_recurring_occurrences()
         changed |= self._migrate_income()
         changed |= self._migrate_accounts()
@@ -264,6 +268,8 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             if isinstance(line, dict)
         ):
             raise ValueError("Undo reimbursements linked to this house before deleting it")
+        if any(row.get("house_id") == house_id for row in self.prepayments):
+            raise ValueError("Undo prepaid reimbursements before deleting this house")
         if any(
             (category.get("house_placeholders", {}).get(house_id) or {}).get("enabled")
             or ("house_placeholders" not in category
@@ -394,6 +400,11 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
         if any(
             x.get("from_payer_id") == payer_id or x.get("to_payer_id") == payer_id
             for x in self.settlements
+        ):
+            raise billy_error("payer_in_settlements")
+        if any(
+            x.get("from_payer_id") == payer_id or x.get("to_payer_id") == payer_id
+            for x in self.prepayments
         ):
             raise billy_error("payer_in_settlements")
         before = len(self.payers)
@@ -1296,6 +1307,10 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
         normalized["house_id"] = self._resolve_house_id(
             house_id if house_id is not None else current.get("house_id")
         )
+        if any(x.get("recurring_id") == recurring_id for x in getattr(self, "prepayments", [])):
+            if (normalized["house_id"] != current.get("house_id")
+                    or normalized.get("payer_id") != current.get("payer_id")):
+                raise ValueError("Undo prepaid reimbursements before changing the recurring payer or house")
         normalized["category_id"] = str(category["id"]) if category else None
         normalized["account_id"] = selected_account
         schedule_changed = any(
@@ -1339,6 +1354,8 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
         return self._public_recurring_expense(item)
 
     async def async_delete_recurring(self, recurring_id: str) -> bool:
+        if any(x.get("recurring_id") == recurring_id for x in getattr(self, "prepayments", [])):
+            raise ValueError("Undo prepaid reimbursements before deleting this recurring expense")
         if any(p.get("recurring_id") == recurring_id for p in self.recurring_payments):
             raise ValueError("Undo recorded payments before deleting this recurring expense")
         linked_occurrence_ids = {
@@ -1381,6 +1398,8 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             raise billy_error("recurring_no_reimbursement")
         if state["has_recorded_settlement"]:
             raise billy_error("recurring_settlement_linked")
+        if not state["can_toggle"]:
+            raise ValueError("Undo prepaid reimbursements before changing this occurrence manually")
         item["reimbursement_manual_done"] = bool(done)
         item["reimbursement_manual_at"] = (
             datetime.now().astimezone().isoformat(timespec="seconds") if done else None
@@ -1832,6 +1851,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
                 "houses": deepcopy(self.houses),
                 "default_house_id": self.default_house_id,
                 "settlements": deepcopy(self.settlements),
+                "prepayments": deepcopy(self.prepayments),
                 "recurring_expenses": deepcopy(self.recurring_expenses),
                 "recurring_occurrences": deepcopy(self.recurring_occurrences),
                 "recurring_payments": deepcopy(self.recurring_payments),
@@ -1866,6 +1886,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             "payers",
             "expenses",
             "settlements",
+            "prepayments",
             "recurring_expenses",
             "recurring_occurrences",
             "recurring_payments",
@@ -1885,6 +1906,8 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             raise billy_error("backup_too_many_recurring")
         if len(data.get("recurring_payments", [])) > 50_000:
             raise ValueError("Backup contains too many recurring payments")
+        if len(data.get("prepayments", [])) > 50_000:
+            raise ValueError("Backup contains too many prepaid reimbursements")
         if len(data.get("incomes", [])) > 50_000 or len(data.get("income_rules", [])) > 10_000:
             raise ValueError("Backup contains too many income records")
         if len(data.get("internal_transfers", [])) > 50_000:
@@ -1921,6 +1944,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             self._migrate_expenses()
             self._migrate_settlements()
             self._migrate_recurring_expenses()
+            self._migrate_prepayments()
             self._migrate_recurring_occurrences()
             self._migrate_income()
             self._migrate_accounts()
@@ -1944,6 +1968,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             "payers": len(self.payers),
             "expenses": len(self.expenses),
             "settlements": len(self.settlements),
+            "prepayments": len(self.prepayments),
             "recurring_expenses": len(self.recurring_expenses),
             "recurring_occurrences": len(self.recurring_occurrences),
             "recurring_payments": len(self.recurring_payments),
@@ -1959,6 +1984,67 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
     # ------------------------------------------------------------------
     # Settlements / debt netting
     # ------------------------------------------------------------------
+    def _prepayment_projection(self) -> tuple[list[dict[str, Any]], dict[tuple[str, str, str], int]]:
+        return project_prepayments(
+            self.prepayments, self.recurring_occurrences,
+            self.recurring_expenses, self.settlements,
+        )
+
+    def prepaid_credits(self) -> list[dict[str, Any]]:
+        """List original transfers and their current, derived unspent credit."""
+        if not getattr(self, "prepayments", []):
+            return []
+        credits, _ = self._prepayment_projection()
+        for credit in credits:
+            source = self.payer(str(credit.get("from_payer_id") or ""))
+            target = self.payer(str(credit.get("to_payer_id") or ""))
+            credit["from_name"] = str((source or {}).get("name") or "")
+            credit["to_name"] = str((target or {}).get("name") or "")
+        return sorted(credits, key=lambda x: (str(x["created_at"]), str(x["id"])), reverse=True)
+
+    async def async_add_prepayment(
+        self, *, from_payer_id: str, to_payer_id: str,
+        recurring_id: str, amount: float, note: str = "",
+    ) -> dict[str, Any]:
+        """Record money already transferred for future recurring shares."""
+        if (from_payer_id == to_payer_id or self.payer(from_payer_id) is None
+                or self.payer(to_payer_id) is None):
+            raise billy_error("settlement_invalid_payers")
+        recurring = self.recurring_expense(recurring_id)
+        if recurring is None:
+            raise ValueError("Recurring expense not found")
+        if recurring.get("payer_id") != to_payer_id or not any(
+            part.get("payer_id") == from_payer_id and float(part.get("percentage", 0)) > 0
+            for part in recurring.get("split", [])
+        ):
+            raise ValueError("Payers must match the recurring reimbursement split")
+        amount_cents = _cents(amount)
+        if amount_cents <= 0:
+            raise ValueError("Prepayment must be positive")
+        if len(note.strip()) > 500:
+            raise ValueError("Prepayment note is too long")
+        item = {
+            "id": uuid4().hex,
+            "from_payer_id": from_payer_id,
+            "to_payer_id": to_payer_id,
+            "recurring_id": recurring_id,
+            "house_id": self._resolve_house_id(recurring.get("house_id")),
+            "amount_cents": amount_cents,
+            "note": note.strip(),
+            "created_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        }
+        self.prepayments.append(item)
+        await self._save_and_notify()
+        return next(x for x in self.prepaid_credits() if x["id"] == item["id"])
+
+    async def async_delete_prepayment(self, prepayment_id: str) -> bool:
+        before = len(self.prepayments)
+        self.prepayments = [x for x in self.prepayments if x.get("id") != prepayment_id]
+        if len(self.prepayments) == before:
+            return False
+        await self._save_and_notify()
+        return True
+
     async def async_add_settlement(
         self,
         *,
@@ -2209,6 +2295,19 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
                             float(obligation.get("amount", 0.0) or 0.0) - applied,
                         )
 
+        # Credits are dedicated to their original recurring rule, payer pair
+        # and house; unused money is not a negative debt against unrelated bills.
+        prepayment_allocations = (
+            self._prepayment_projection()[1] if getattr(self, "prepayments", []) else {}
+        )
+        for (source, target, occurrence_id), cents in prepayment_allocations.items():
+            key = (source, target)
+            gross[key] -= cents / 100
+            for obligation in obligations.get(key, []):
+                if obligation.get("kind") == "recurring" and obligation.get("id") == occurrence_id:
+                    obligation["amount"] = max(0.0, float(obligation["amount"]) - cents / 100)
+                    break
+
         payer_ids = [str(x["id"]) for x in self.payers]
         result: list[dict[str, Any]] = []
         seen: set[frozenset[str]] = set()
@@ -2357,6 +2456,9 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
                         for item_id in row.get("recurring_occurrence_ids", []))
                 and bool(row.get("expense_ids") or row.get("recurring_occurrence_ids"))
             ]
+            view.prepayments = [
+                dict(x) for x in self.prepayments if x.get("house_id") == selected
+            ]
             # Income belongs to the household, not automatically to a house.
             # Do not show global income as house-specific revenue.
             view.incomes = []
@@ -2384,6 +2486,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             "expenses": [self._public_expense(x) for x in self.expenses],
             "current_month_unpaid_bills": self.current_month_unpaid_bills(),
             "settlements": [self._public_settlement(x) for x in self.settlements],
+            "prepayments": self.prepaid_credits(),
             "recurring_expenses": [self._public_recurring_expense(x) for x in self.recurring_expenses],
             "recurring_occurrences": [
                 self._public_recurring_occurrence(x) for x in self.recurring_occurrences
@@ -3340,7 +3443,8 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
                         )
                         if occurrence and not occurrence.get("reimbursement_manual_done"):
                             reimbursement = self._recurring_occurrence_reimbursement_state(occurrence)
-                            if reimbursement["status"] != "none" and not reimbursement["has_recorded_settlement"]:
+                            if (reimbursement["status"] != "none" and not reimbursement["has_recorded_settlement"]
+                                    and not reimbursement.get("prepaid_amount", 0)):
                                 occurrence["reimbursement_manual_done"] = True
                                 occurrence["reimbursement_manual_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
                                 changed = True
@@ -3362,8 +3466,21 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
                 if recurring.get("autopay") and recurring.get("autopay_joint") and any(
                     payment.get("id") == occurrence_id for payment in self.recurring_payments
                 ):
+                    # The new occurrence has not been appended yet: include it
+                    # in the projection before deciding whether joint autopay
+                    # should mark its reimbursement manually complete.
+                    prepaid = (
+                        project_prepayments(
+                            self.prepayments, [*self.recurring_occurrences, occurrence],
+                            self.recurring_expenses, self.settlements,
+                        )[1] if self.prepayments else {}
+                    )
+                    has_credit = any(
+                        oid == occurrence_id and cents > 0
+                        for (_, _, oid), cents in prepaid.items()
+                    )
                     reimbursement = self._recurring_occurrence_reimbursement_state(occurrence)
-                    if reimbursement["status"] != "none":
+                    if reimbursement["status"] != "none" and not has_credit:
                         occurrence["reimbursement_manual_done"] = True
                         occurrence["reimbursement_manual_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
                 self.recurring_occurrences.append(occurrence)
@@ -3381,9 +3498,9 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             if occurrence.get("recurring_id") != recurring_id:
                 continue
             state = self._recurring_occurrence_reimbursement_state(occurrence)
-            if bool(occurrence.get("reimbursement_manual_done", False)) or state[
-                "has_recorded_settlement"
-            ]:
+            if (bool(occurrence.get("reimbursement_manual_done", False))
+                    or state["has_recorded_settlement"]
+                    or state.get("prepaid_amount", 0)):
                 continue
             replacement = {
                 "name": str(recurring.get("name", "")),
@@ -3436,6 +3553,13 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
                 "can_toggle": False,
             }
         manual_done = bool(item.get("reimbursement_manual_done", False))
+        prepayment_allocations = (
+            self._prepayment_projection()[1] if getattr(self, "prepayments", []) else {}
+        )
+        prepaid_by_debtor = {
+            debtor: cents for (debtor, target, oid), cents in prepayment_allocations.items()
+            if target == creditor and oid == occurrence_id
+        }
         linked_pairs: set[frozenset[str]] = set()
         for settlement in self.settlements:
             if occurrence_id not in {
@@ -3448,17 +3572,26 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             target = str(settlement.get("to_payer_id") or "")
             if source and target and source != target:
                 linked_pairs.add(frozenset((source, target)))
+        shares = {
+            str(part.get("payer_id")): share_cents(item.get("amount", 0), part.get("percentage", 0))
+            for part in item.get("split", [])
+        }
+        prepaid_cents = sum(prepaid_by_debtor.values())
         completed = total if manual_done else sum(
-            1 for debtor in obligations if frozenset((debtor, creditor)) in linked_pairs
+            1 for debtor in obligations
+            if frozenset((debtor, creditor)) in linked_pairs
+            or (shares.get(debtor, 0) > 0
+                and prepaid_by_debtor.get(debtor, 0) >= shares[debtor])
         )
-        status = "done" if completed >= total else "partial" if completed > 0 else "pending"
+        status = "done" if completed >= total else "partial" if completed > 0 or prepaid_cents else "pending"
         return {
             "status": status,
             "completed": completed,
             "total": total,
             "manual_done": manual_done,
             "has_recorded_settlement": bool(linked_pairs),
-            "can_toggle": not bool(linked_pairs),
+            "prepaid_amount": prepaid_cents / 100,
+            "can_toggle": not bool(linked_pairs) and not prepaid_cents,
         }
 
     def _public_recurring_occurrence(self, item: dict[str, Any]) -> dict[str, Any]:
@@ -3484,6 +3617,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             "reimbursement_total_count": reimbursement["total"],
             "reimbursement_manual_done": reimbursement["manual_done"],
             "reimbursement_has_settlement": reimbursement["has_recorded_settlement"],
+            "reimbursement_prepaid_amount": reimbursement.get("prepaid_amount", 0.0),
             "reimbursement_can_toggle": reimbursement["can_toggle"],
         }
 
@@ -4299,6 +4433,38 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
         self.settlements = migrated
         return changed
 
+    def _migrate_prepayments(self) -> bool:
+        """Normalize the durable credit ledger and reject orphaned cash entries."""
+        migrated = []
+        seen = set()
+        changed = False
+        for raw in self.prepayments:
+            identifier = str(raw.get("id") or uuid4().hex)
+            source = str(raw.get("from_payer_id") or "")
+            target = str(raw.get("to_payer_id") or "")
+            rule_id = str(raw.get("recurring_id") or "")
+            rule = self.recurring_expense(rule_id)
+            cents = raw.get("amount_cents")
+            if (identifier in seen or source == target or self.payer(source) is None
+                    or self.payer(target) is None or rule is None
+                    or (rule is not None and rule.get("payer_id") != target)
+                    or not isinstance(cents, int) or isinstance(cents, bool)
+                    or not 0 < cents <= 100_000_000_000
+                    or raw.get("house_id") != rule.get("house_id")):
+                raise ValueError("Invalid or orphaned prepaid reimbursement")
+            seen.add(identifier)
+            item = {
+                "id": identifier, "from_payer_id": source, "to_payer_id": target,
+                "recurring_id": rule_id, "house_id": str(raw["house_id"]),
+                "amount_cents": cents, "note": str(raw.get("note") or "").strip()[:500],
+                "created_at": str(raw.get("created_at") or datetime.now().astimezone().isoformat(timespec="seconds")),
+            }
+            if item != raw:
+                changed = True
+            migrated.append(item)
+        self.prepayments = migrated
+        return changed
+
     def _migrate_recurring_expenses(self) -> bool:
         changed = False
         migrated: list[dict[str, Any]] = []
@@ -4685,6 +4851,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
                 "payers": self.payers,
                 "expenses": self.expenses,
                 "settlements": self.settlements,
+                "prepayments": self.prepayments,
                 "recurring_expenses": self.recurring_expenses,
                 "recurring_occurrences": self.recurring_occurrences,
                 "recurring_payments": self.recurring_payments,

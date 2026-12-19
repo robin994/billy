@@ -35,6 +35,25 @@ const response = currentMonth => ({
   },
 })
 
+test('balances widget shows unspent prepayment even when no reimbursement is due', async t => {
+  const f = fixture(t)
+  const card = f.widget('billy-balances-card')
+  f.dom.window.document.body.append(card)
+  card.hass = {
+    language: 'it', config: { currency: 'EUR' },
+    connection: { subscribeEvents: async () => () => {} },
+    callWS: async () => ({ currency: 'EUR', debts: [], prepayments: [{
+      from_name: 'Luca', to_name: 'Mario', recurring_name: 'Streaming',
+      remaining_amount: 132, used_amount: 12, amount: 144,
+    }] }),
+  }
+  await settled()
+  const content = card.shadowRoot.textContent
+  assert.match(content, /Credito anticipato disponibile/)
+  assert.match(content, /Streaming/)
+  assert.match(content, /132,00/)
+})
+
 test('Turkish breakdown keeps distinct IDs separate when their display labels coincide', async t => {
   const f = fixture(t)
   const card = f.widget('billy-breakdown-card')

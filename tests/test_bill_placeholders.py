@@ -43,7 +43,7 @@ def manager():
     package.__path__ = [str(COMPONENT)]
     sys.modules[package.__name__] = package
     modules = {}
-    for name in ("const", "errors", "localization", "exporter", "income", "accounts"):
+    for name in ("const", "errors", "localization", "exporter", "income", "accounts", "prepayments"):
         spec = importlib.util.spec_from_file_location(f"{package.__name__}.{name}", COMPONENT / f"{name}.py")
         module = importlib.util.module_from_spec(spec)
         sys.modules[spec.name] = module

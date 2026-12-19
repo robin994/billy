@@ -1,8 +1,8 @@
-import { billyCategoryLabel } from './bill-tracker-i18n.js?v=0.23.0-r1'
-import { BILLY_ERROR_TEXT, BILLY_PLACEHOLDER_TEXT } from './billy-extra-i18n.js?v=0.23.0-r1'
-import { liquidityText, renderLiquidity } from './billy-cashflow.js?v=0.23.0-r1'
+import { billyCategoryLabel } from './bill-tracker-i18n.js?v=0.24.0-r1'
+import { BILLY_ERROR_TEXT, BILLY_PLACEHOLDER_TEXT } from './billy-extra-i18n.js?v=0.24.0-r1'
+import { liquidityText, renderLiquidity } from './billy-cashflow.js?v=0.24.0-r1'
 
-const BILLY_WIDGETS_VERSION = '0.23.0'
+const BILLY_WIDGETS_VERSION = '0.24.0'
 
 const WIDGET_TEXT = {
   en: {
@@ -43,6 +43,7 @@ const WIDGET_TEXT = {
     items: '{count} items',
     everyoneEven: 'Everyone is even.',
     outstandingBalances: 'Outstanding balances',
+    prepaidAvailable: 'Prepaid credit available',
     payWithMethod: 'Pay with {method}',
     installed: 'Installed',
     experimental: 'Experimental',
@@ -90,6 +91,7 @@ const WIDGET_TEXT = {
     items: '{count} voci',
     everyoneEven: 'Tutti i saldi sono in pari.',
     outstandingBalances: 'Rimborsi da regolare',
+    prepaidAvailable: 'Credito anticipato disponibile',
     payWithMethod: 'Paga con {method}',
     installed: 'Installati',
     experimental: 'Sperimentali',
@@ -1285,7 +1287,9 @@ class BillyBalancesCard extends BillyWidgetBase {
     const payerMap = new Map(
       (this._data?.payers || []).map((payer) => [String(payer.id), payer.name]),
     )
-    const body = debts.length
+    const credits = (this._data?.prepayments || []).filter(credit => Number(credit.remaining_amount) > 0)
+    const prepaidBody = credits.length ? `<div class="list">${credits.map(credit => `<div class="debt"><div class="route"><strong>${esc(credit.from_name)} → ${esc(credit.to_name)}</strong><span class="meta">${esc(`${this.t('prepaidAvailable')}: ${credit.recurring_name}`)}</span></div><div class="right"><span class="price amount">${this.money(credit.remaining_amount)}</span></div></div>`).join('')}</div>` : ''
+    const body = (debts.length
       ? `<div class="list">${debts
           .map((debt) => {
             const from =
@@ -1310,7 +1314,7 @@ class BillyBalancesCard extends BillyWidgetBase {
             return `<div class="debt"><div class="route"><strong>${esc(from)}</strong> → ${esc(to)}<span class="meta">${esc(this.t('items', { count: Number(debt.item_count || debt.expense_count || 0) }))}</span></div><div class="right"><span class="price amount">${this.money(debt.amount)}</span>${showPayment && debt.payment_url ? `<a class="paypal" href="${esc(debt.payment_url)}" target="_blank" rel="noopener">${esc(this.t('payWithMethod', { method }))}</a>` : ''}</div></div>`
           })
           .join('')}</div>`
-      : `<div class="empty">${esc(this.t('everyoneEven'))}</div>`
+      : `<div class="empty">${esc(this.t('everyoneEven'))}</div>`) + prepaidBody
     this.shadowRoot.innerHTML = this._shell(
       this._config.title || this.t('reimbursements'),
       this.t('outstandingBalances'),

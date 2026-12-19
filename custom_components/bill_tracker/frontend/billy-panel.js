@@ -1,14 +1,14 @@
-import './billy-parser-manager.js?v=0.23.0-r1'
-import './billy-accounts.js?v=0.23.0-r1'
-import { liquidityText, renderLiquidity } from './billy-cashflow.js?v=0.23.0-r1'
-import { billyCategoryLabel } from './bill-tracker-i18n.js?v=0.23.0-r1'
+import './billy-parser-manager.js?v=0.24.0-r1'
+import './billy-accounts.js?v=0.24.0-r1'
+import { liquidityText, renderLiquidity } from './billy-cashflow.js?v=0.24.0-r1'
+import { billyCategoryLabel } from './bill-tracker-i18n.js?v=0.24.0-r1'
 import {
   BILLY_ERROR_TEXT,
   BILLY_PANEL_EXTRA_TEXT,
   BILLY_PLACEHOLDER_TEXT,
-} from './billy-extra-i18n.js?v=0.23.0-r1'
+} from './billy-extra-i18n.js?v=0.24.0-r1'
 
-const BILLY_PANEL_VERSION = '0.23.0'
+const BILLY_PANEL_VERSION = '0.24.0'
 
 const TEXT = {
   en: {
@@ -130,6 +130,19 @@ const TEXT = {
       'Provider payment and user reimbursements are separate: a paid bill means the payer paid the provider; a reimbursement means another user paid back their share.',
     reimbursementDue: 'Reimbursement due',
     reimbursementHistory: 'Recent reimbursements',
+    prepaidTitle: 'Prepaid reimbursement credit',
+    prepaidHelp: 'Record money received before a recurring charge. Billy automatically applies it to future shares.',
+    prepaidAdd: 'Record advance payment',
+    prepaidRule: 'Recurring expense',
+    prepaidFrom: 'Paid by',
+    prepaidTo: 'Received by',
+    prepaidAmount: 'Amount received',
+    prepaidNote: 'Note (optional)',
+    prepaidRemaining: 'Available credit',
+    prepaidUsed: 'Applied',
+    prepaidUndo: 'Undo advance',
+    prepaidUndoConfirm: 'Undo this advance? Reimbursements it covered will become due again.',
+    prepaidNoRules: 'Set up a shared recurring expense with a payer first.',
     confirmReimbursement: 'Confirm reimbursement',
     reimbursementDetails: 'View details',
     reimbursementDetailsTitle: 'Reimbursement details',
@@ -554,6 +567,19 @@ const TEXT = {
       'Pagamento bolletta e rimborsi sono indipendenti: “bolletta pagata” significa che il pagante ha saldato il fornitore; un “rimborso” indica invece il trasferimento della propria quota tra utenti.',
     reimbursementDue: 'Rimborso da effettuare',
     reimbursementHistory: 'Rimborsi recenti',
+    prepaidTitle: 'Credito per rimborsi anticipati',
+    prepaidHelp: 'Registra un anticipo ricevuto prima delle scadenze. Billy lo scala automaticamente dalle quote ricorrenti.',
+    prepaidAdd: 'Registra anticipo',
+    prepaidRule: 'Spesa ricorrente',
+    prepaidFrom: 'Versato da',
+    prepaidTo: 'Ricevuto da',
+    prepaidAmount: 'Importo ricevuto',
+    prepaidNote: 'Nota (facoltativa)',
+    prepaidRemaining: 'Credito residuo',
+    prepaidUsed: 'Utilizzato',
+    prepaidUndo: 'Annulla anticipo',
+    prepaidUndoConfirm: 'Annullare questo anticipo? Le quote coperte torneranno da rimborsare.',
+    prepaidNoRules: 'Configura prima una spesa ricorrente condivisa con un pagante.',
     confirmReimbursement: 'Conferma rimborso',
     reimbursementDetails: 'Visualizza dettagli',
     reimbursementDetailsTitle: 'Dettaglio rimborso',
@@ -978,6 +1004,19 @@ const TEXT = {
       'Sağlayıcıya yapılan ödeme ile kullanıcılar arasındaki geri ödemeler farklıdır. Ödenmiş fatura, ödeyenin sağlayıcıya ödeme yaptığını; geri ödeme ise başka bir kullanıcının kendi payını ödeyene geri verdiğini gösterir.',
     reimbursementDue: 'Yapılacak geri ödeme',
     reimbursementHistory: 'Son geri ödemeler',
+    prepaidTitle: 'Peşin geri ödeme bakiyesi',
+    prepaidHelp: 'Gelecekteki düzenli giderler için alınan avansı kaydedin. Billy bunu paylardan otomatik düşer.',
+    prepaidAdd: 'Peşin ödeme kaydet',
+    prepaidRule: 'Düzenli gider',
+    prepaidFrom: 'Ödeyen',
+    prepaidTo: 'Alan',
+    prepaidAmount: 'Alınan tutar',
+    prepaidNote: 'Not (isteğe bağlı)',
+    prepaidRemaining: 'Kalan bakiye',
+    prepaidUsed: 'Kullanılan',
+    prepaidUndo: 'Avansı geri al',
+    prepaidUndoConfirm: 'Bu avans geri alınsın mı? Karşılanan paylar tekrar borç olacaktır.',
+    prepaidNoRules: 'Önce paylaşılan bir düzenli gider oluşturun.',
     confirmReimbursement: 'Geri ödemeyi onayla',
     reimbursementDetails: 'Ayrıntıları göster',
     reimbursementDetailsTitle: 'Geri ödeme ayrıntıları',
@@ -1375,6 +1414,38 @@ for (const [language, labels] of Object.entries({
 for (const [language, labels] of Object.entries(BILLY_PLACEHOLDER_TEXT)) {
   Object.assign(TEXT[language], labels)
 }
+// Languages using the shared extended panel labels receive the advance-payment
+// controls here, alongside the full English/Italian/Turkish dashboard strings.
+for (const [language, labels] of Object.entries({
+  es: {
+    prepaidTitle: 'Crédito de reembolso anticipado', prepaidHelp: 'Registra dinero recibido por cuotas futuras; Billy lo descontará automáticamente.',
+    prepaidAdd: 'Registrar anticipo', prepaidRule: 'Gasto recurrente', prepaidFrom: 'Pagado por', prepaidTo: 'Recibido por',
+    prepaidAmount: 'Importe recibido', prepaidNote: 'Nota (opcional)', prepaidRemaining: 'Crédito restante', prepaidUsed: 'Utilizado',
+    prepaidUndo: 'Anular anticipo', prepaidUndoConfirm: '¿Anular este anticipo? Las cuotas cubiertas volverán a estar pendientes.',
+    prepaidNoRules: 'Configura primero un gasto recurrente compartido.',
+  },
+  fr: {
+    prepaidTitle: 'Crédit de remboursement anticipé', prepaidHelp: 'Enregistrez une avance pour les prochaines échéances. Billy la déduira automatiquement.',
+    prepaidAdd: 'Enregistrer une avance', prepaidRule: 'Dépense récurrente', prepaidFrom: 'Versé par', prepaidTo: 'Reçu par',
+    prepaidAmount: 'Montant reçu', prepaidNote: 'Note (facultative)', prepaidRemaining: 'Crédit restant', prepaidUsed: 'Utilisé',
+    prepaidUndo: "Annuler l’avance", prepaidUndoConfirm: 'Annuler cette avance ? Les parts couvertes seront à nouveau dues.',
+    prepaidNoRules: "Configurez d’abord une dépense récurrente partagée.",
+  },
+  de: {
+    prepaidTitle: 'Vorauszahlungsguthaben', prepaidHelp: 'Erhaltene Vorauszahlungen für künftige Raten erfassen; Billy verrechnet sie automatisch.',
+    prepaidAdd: 'Vorauszahlung erfassen', prepaidRule: 'Wiederkehrende Ausgabe', prepaidFrom: 'Gezahlt von', prepaidTo: 'Erhalten von',
+    prepaidAmount: 'Erhaltener Betrag', prepaidNote: 'Notiz (optional)', prepaidRemaining: 'Restguthaben', prepaidUsed: 'Verwendet',
+    prepaidUndo: 'Vorauszahlung rückgängig', prepaidUndoConfirm: 'Vorauszahlung stornieren? Die gedeckten Anteile werden wieder fällig.',
+    prepaidNoRules: 'Zuerst eine geteilte wiederkehrende Ausgabe einrichten.',
+  },
+  pt: {
+    prepaidTitle: 'Crédito de reembolso antecipado', prepaidHelp: 'Registe um adiantamento para prestações futuras; Billy desconta-o automaticamente.',
+    prepaidAdd: 'Registar adiantamento', prepaidRule: 'Despesa recorrente', prepaidFrom: 'Pago por', prepaidTo: 'Recebido por',
+    prepaidAmount: 'Montante recebido', prepaidNote: 'Nota (opcional)', prepaidRemaining: 'Crédito restante', prepaidUsed: 'Utilizado',
+    prepaidUndo: 'Anular adiantamento', prepaidUndoConfirm: 'Anular este adiantamento? As quotas cobertas voltarão a estar pendentes.',
+    prepaidNoRules: 'Configure primeiro uma despesa recorrente partilhada.',
+  },
+})) Object.assign(TEXT[language], labels)
 function languageOf(hass) {
   const raw =
     hass?.language || hass?.locale?.language || navigator.language || 'en'
@@ -2582,6 +2653,17 @@ class BillyDashboard extends HTMLElement {
   _reimbursements() {
     const debts = this._data?.debts || []
     const settlements = (this._data?.settlements || []).slice(0, 5)
+    const credits = this._data?.prepayments || []
+    const availableCredit = credits.reduce((sum, credit) => sum + Number(credit.remaining_amount || 0), 0)
+    const prepaidHtml = `<div class="prepayment-section">
+      <div class="panel-head"><div><h3>${escapeHtml(this._t('prepaidTitle'))}</h3><p>${escapeHtml(this._t('prepaidHelp'))}</p></div><button class="secondary small" id="prepayment-open">${escapeHtml(this._t('prepaidAdd'))}</button></div>
+      ${credits.length ? `<div class="prepayment-summary"><span>${escapeHtml(this._t('prepaidRemaining'))}</span><strong>${escapeHtml(this._money(availableCredit))}</strong></div>
+        ${credits.map(credit => `<div class="prepayment-row">
+          <div><strong>${escapeHtml(credit.recurring_name || this._t('prepaidRule'))}</strong><small>${escapeHtml(`${credit.from_name} → ${credit.to_name}`)}</small></div>
+          <div class="prepayment-metrics"><strong>${escapeHtml(this._money(credit.remaining_amount))}</strong><small>${escapeHtml(`${this._t('prepaidUsed')}: ${this._money(credit.used_amount)} / ${this._money(credit.amount)}`)}</small></div>
+          <button class="secondary small" data-prepayment-undo="${escapeHtml(credit.id)}">${escapeHtml(this._t('prepaidUndo'))}</button>
+        </div>`).join('')}` : ''}
+    </div>`
     const debtHtml = debts.length
       ? `<div class="reimbursement-list">${debts
           .map(
@@ -2612,8 +2694,83 @@ class BillyDashboard extends HTMLElement {
 
     return `<article class="panel reimbursements-panel">
       <div class="panel-head"><div><h2>${escapeHtml(this._t('reimbursements'))}</h2><p>${escapeHtml(this._t('reimbursementsHelp'))}</p></div></div>
-      ${debtHtml}${historyHtml}
+      ${prepaidHtml}${debtHtml}${historyHtml}
     </article>`
+  }
+
+  _openPrepaymentForm() {
+    const rules = (this._data?.recurring_expenses || []).filter(rule =>
+      rule.payer_id && rule.active !== false && (rule.split || []).some(part =>
+        part.payer_id !== rule.payer_id && Number(part.percentage) > 0,
+      ),
+    )
+    const modal = this.shadowRoot.getElementById('reimbursement-modal')
+    const card = this.shadowRoot.getElementById('reimbursement-modal-card')
+    if (!modal || !card) return
+    card.innerHTML = `<div class="modal-head"><h3>${escapeHtml(this._t('prepaidAdd'))}</h3><button class="icon-close" id="prepay-close" type="button">×</button></div>
+      ${rules.length ? `<form id="prepay-form" class="prepay-form">
+        <label>${escapeHtml(this._t('prepaidRule'))}<select id="prepay-rule" required>${rules.map(rule => `<option value="${escapeHtml(rule.id)}">${escapeHtml(rule.name)}</option>`).join('')}</select></label>
+        <label>${escapeHtml(this._t('prepaidFrom'))}<select id="prepay-from" required></select></label>
+        <label>${escapeHtml(this._t('prepaidTo'))}<output id="prepay-to"></output></label>
+        <label>${escapeHtml(this._t('prepaidAmount'))}<input id="prepay-amount" type="number" min="0.01" max="1000000000" step="0.01" required></label>
+        <label>${escapeHtml(this._t('prepaidNote'))}<textarea id="prepay-note" maxlength="500" rows="2"></textarea></label>
+        <p id="prepay-error" role="alert" class="prepay-error" hidden></p>
+        <div class="modal-actions"><button class="secondary" id="prepay-cancel" type="button">${escapeHtml(this._t('cancel'))}</button><button class="primary" id="prepay-submit" type="submit">${escapeHtml(this._t('prepaidAdd'))}</button></div>
+      </form>` : `<p>${escapeHtml(this._t('prepaidNoRules'))}</p>`}`
+    modal.hidden = false
+    const close = () => { modal.hidden = true }
+    card.querySelector('#prepay-close')?.addEventListener('click', close)
+    card.querySelector('#prepay-cancel')?.addEventListener('click', close)
+    modal.querySelector('.modal-backdrop')?.addEventListener('click', close)
+    const ruleSelect = card.querySelector('#prepay-rule')
+    const fromSelect = card.querySelector('#prepay-from')
+    const refresh = () => {
+      const rule = rules.find(row => row.id === ruleSelect?.value)
+      if (!rule || !fromSelect) return
+      fromSelect.innerHTML = (rule.split || []).filter(part =>
+        part.payer_id !== rule.payer_id && Number(part.percentage) > 0,
+      ).map(part => `<option value="${escapeHtml(part.payer_id)}">${escapeHtml((this._data.payers || []).find(p => p.id === part.payer_id)?.name || part.payer_id)}</option>`).join('')
+      card.querySelector('#prepay-to').textContent = (this._data.payers || []).find(p => p.id === rule.payer_id)?.name || ''
+    }
+    ruleSelect?.addEventListener('change', refresh)
+    refresh()
+    card.querySelector('#prepay-form')?.addEventListener('submit', async event => {
+      event.preventDefault()
+      const rule = rules.find(row => row.id === ruleSelect.value)
+      const amount = Number(card.querySelector('#prepay-amount').value)
+      if (!rule || !Number.isFinite(amount) || amount <= 0) return
+      const submit = card.querySelector('#prepay-submit')
+      const errorNode = card.querySelector('#prepay-error')
+      submit.disabled = true
+      try {
+        await this._hass.callWS({
+          type: 'bill_tracker/prepayment/add',
+          from_payer_id: fromSelect.value,
+          to_payer_id: rule.payer_id,
+          recurring_id: rule.id,
+          amount,
+          note: card.querySelector('#prepay-note').value,
+        })
+        close()
+        await this._load()
+      } catch (error) {
+        errorNode.hidden = false
+        errorNode.textContent = errorText(this._hass, error)
+      } finally {
+        submit.disabled = false
+      }
+    })
+  }
+
+  async _undoPrepayment(id) {
+    if (!id || !confirm(this._t('prepaidUndoConfirm'))) return
+    try {
+      await this._hass.callWS({type: 'bill_tracker/prepayment/delete', prepayment_id: id})
+      await this._load()
+    } catch (error) {
+      this._error = errorText(this._hass, error)
+      this._render()
+    }
   }
 
   async _confirmReimbursement(button, lineItems = null, amountOverride = null) {
@@ -2898,6 +3055,10 @@ class BillyDashboard extends HTMLElement {
     for (const button of this.shadowRoot.querySelectorAll('[data-reimburse]')) {
       button.addEventListener('click', () => this._confirmReimbursement(button))
     }
+    this.shadowRoot.getElementById('prepayment-open')?.addEventListener('click', () => this._openPrepaymentForm())
+    for (const button of this.shadowRoot.querySelectorAll('[data-prepayment-undo]')) {
+      button.addEventListener('click', () => this._undoPrepayment(button.dataset.prepaymentUndo))
+    }
     for (const button of this.shadowRoot.querySelectorAll('[data-reimbursement-details]')) {
       button.addEventListener('click', () => this._openReimbursementDetails(button))
     }
@@ -2982,6 +3143,7 @@ class BillyDashboard extends HTMLElement {
       .house-switch{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--secondary-text-color);min-width:150px}
       .house-switch select{height:42px;border:1px solid var(--divider-color);border-radius:9px;background:var(--card-background-color);color:var(--primary-text-color);font:inherit;font-size:13px;padding:0 10px}
       .hero-actions{flex-wrap:wrap;align-items:flex-end}
+      .prepayment-section{border-bottom:1px solid var(--divider-color);padding:4px 0 16px;margin-bottom:12px}.prepayment-section .panel-head h3{margin:0;font-size:15px}.prepayment-summary{display:flex;justify-content:space-between;align-items:center;background:var(--secondary-background-color);border-radius:11px;padding:12px;margin-bottom:8px}.prepayment-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--divider-color)}.prepayment-row>div:first-child{flex:1;min-width:160px}.prepayment-row>div{display:flex;flex-direction:column;gap:3px}.prepayment-row small{color:var(--secondary-text-color);font-size:11px}.prepayment-metrics{align-items:flex-end}.prepay-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.prepay-form label{display:flex;flex-direction:column;gap:6px;color:var(--secondary-text-color);font-size:12px}.prepay-form input,.prepay-form select,.prepay-form textarea{width:100%;padding:10px;border:1px solid var(--divider-color);border-radius:9px;background:var(--card-background-color);color:var(--primary-text-color);font:inherit}.prepay-form label:has(textarea),.prepay-form .modal-actions,.prepay-error{grid-column:1/-1}.prepay-error{color:var(--error-color,#d32f2f)}@media(max-width:600px){.prepay-form{grid-template-columns:1fr}}
       @media(max-width:720px){.house-switch{flex-basis:100%;min-width:0}.house-switch select{width:100%}}
       @media(max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-main{grid-template-columns:1fr}.grid-bottom{grid-template-columns:1fr 1fr}.parser-health{grid-column:1/-1}}
       @media(max-width:720px){.recurring-stats{grid-template-columns:1fr 1fr}.reimbursement-row,.history-row{grid-template-columns:1fr}.reimbursement-actions{flex-wrap:wrap}.hero{align-items:flex-start;flex-direction:column}.hero-actions{width:100%}.hero-actions button{flex:1}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-bottom{grid-template-columns:1fr}.parser-health{grid-column:auto}.panel{padding:14px}.chart-filter-groups{grid-template-columns:1fr}.chart-filter-head{align-items:flex-start;flex-direction:column}.chart-controls{grid-template-columns:1fr 1fr}.legend{display:none}.hero h1{font-size:25px}}
@@ -6577,7 +6739,7 @@ class BillyPanel extends HTMLElement {
       return
     }
     if (!this._incomePromise) {
-      this._incomePromise = import('./billy-income.js?v=0.23.0-r1').catch((error) => {
+      this._incomePromise = import('./billy-income.js?v=0.24.0-r1').catch((error) => {
         this._incomePromise = null
         for (const id of ['income-panel', 'recurring-income-panel']) {
           const section = this.shadowRoot?.getElementById(id)
@@ -6597,7 +6759,7 @@ class BillyPanel extends HTMLElement {
     }
     if (!this._reimbursementHistoryPromise) {
       this._reimbursementHistoryPromise = import(
-        './billy-reimbursement-history.js?v=0.23.0-r1'
+        './billy-reimbursement-history.js?v=0.24.0-r1'
       ).catch((error) => {
         this._reimbursementHistoryPromise = null
         const section = this.shadowRoot?.querySelector(

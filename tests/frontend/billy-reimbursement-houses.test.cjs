@@ -190,6 +190,32 @@ test('legacy mixed-house settlement with unknown amounts does not invent house t
   assert.equal(el._houseRows().find(row => row.id === 'legacy').amount, 105)
 })
 
+test('prepaid credits appear in history, respect house filter and undo via credit endpoint', async t => {
+  const { dom, el, data, calls } = fixture(t)
+  data.prepayments = [{
+    id: 'advance-1', from_payer_id: 'b', from_name: 'Ben',
+    to_payer_id: 'a', to_name: 'Alex', house_id: 'home-a',
+    recurring_id: 'rule-a', recurring_name: 'Mortgage',
+    created_at: '2026-10-19T10:00:00+02:00',
+    amount: 120, used_amount: 30, remaining_amount: 90,
+  }]
+  el._render()
+  const row = el._rows().find(item => item.archive_source === 'prepayment')
+  assert.equal(row.amount, 120)
+  assert.equal(row.archive_items[0].house_id, 'home-a')
+  selectHouse(dom, el, 'home-b')
+  assert.equal(el._rows().some(item => item.archive_source === 'prepayment'), false)
+  selectHouse(dom, el, 'home-a')
+  el._openDetails('prepaid:advance-1')
+  const modal = el.shadowRoot.getElementById('history-modal')
+  assert.match(modal.textContent, /Credito residuo/)
+  assert.match(modal.textContent, /90,00/)
+  dom.window.confirm = () => true
+  el.shadowRoot.getElementById('history-undo').click()
+  await new Promise(resolve => setTimeout(resolve, 30))
+  assert.ok(calls.some(call => call.type === 'bill_tracker/prepayment/delete' && call.prepayment_id === 'advance-1'))
+})
+
 test('known house of a settlement item takes priority over later bill reassignment', t => {
   const { dom, el, data } = fixture(t)
   data.expenses[0].house_id = 'home-b'
