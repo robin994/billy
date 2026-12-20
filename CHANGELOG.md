@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.25.0
+
+Released: 2026-12-20.
 
 - Issue [#36](https://github.com/robin994/billy/issues/36): fire the
   `bill_tracker_email_processed` event with the outcome of each processed IMAP
@@ -26,7 +28,8 @@
   occurrence (no double payment, advance not consumed again), a "done" mark can
   be undone from the occurrence, the recurring dialog shows the matched data,
   and matching is computed once per snapshot, summary or export. Forecasts are
-  unchanged.
+  unchanged. Contributed by @chicco27 ([#35](https://github.com/robin994/billy/pull/35)).
+- Bump storage schema to 24.
 
 ## 0.24.0
 
