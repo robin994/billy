@@ -1,8 +1,8 @@
-import { billyCategoryLabel } from './bill-tracker-i18n.js?v=0.24.0-r1'
-import { BILLY_ERROR_TEXT, BILLY_PLACEHOLDER_TEXT } from './billy-extra-i18n.js?v=0.24.0-r1'
-import { liquidityText, renderLiquidity } from './billy-cashflow.js?v=0.24.0-r1'
+import { billyCategoryLabel } from './bill-tracker-i18n.js?v=0.25.0-r1'
+import { BILLY_ERROR_TEXT, BILLY_PLACEHOLDER_TEXT } from './billy-extra-i18n.js?v=0.25.0-r1'
+import { liquidityText, renderLiquidity } from './billy-cashflow.js?v=0.25.0-r1'
 
-const BILLY_WIDGETS_VERSION = '0.24.0'
+const BILLY_WIDGETS_VERSION = '0.25.0'
 
 const WIDGET_TEXT = {
   en: {
