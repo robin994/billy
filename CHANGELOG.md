@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Optional **Match bills from the same provider** setting on recurring
+  expenses. A real bill with the same provider (or, without one, the same
+  recurring-expense name) and the same month fulfils that month's occurrence, so
+  reimbursements are calculated once, from the actual bill amount, payer and
+  split, and prepaid credit applies to it. Off by default; unmatched bills and
+  occurrences behave as before.
+
 ## 0.24.0
 
 Released: 2026-12-19.

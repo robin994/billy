@@ -1101,6 +1101,7 @@ _RECURRING_COMMON = {
     vol.Optional("active", default=True): bool,
     vol.Optional("autopay", default=False): bool,
     vol.Optional("autopay_joint", default=False): bool,
+    vol.Optional("match_provider_bills"): bool,
 }
 
 
@@ -1128,6 +1129,7 @@ def _recurring_kwargs(msg):
         "autopay": msg.get("autopay", False),
         "autopay_joint": msg.get("autopay_joint", False),
         "house_id": msg.get("house_id"),
+        **({"match_provider_bills": msg["match_provider_bills"]} if "match_provider_bills" in msg else {}),
     }
 
 

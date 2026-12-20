@@ -151,6 +151,31 @@ reimbursement obligations while keeping provider-bill payment statuses intact.
 Credit transfers do not automatically post bank-account movements. To remove a
 recurring rule carrying an advance, undo its advance first.
 
+### Matching provider bills with a recurring expense
+
+By default, provider bills and recurring rules are separate: if the same
+payment exists both as an imported bill and as a recurring occurrence, each one
+creates its own reimbursement obligation. For a shared subscription that is
+also imported from email or CSV, enable **Match bills from the same provider**
+on the recurring expense.
+
+When enabled, a real bill is matched with one occurrence of that rule when:
+
+- the bill provider equals the recurring **Provider** (or, if that is empty,
+  the recurring **Name**), ignoring case;
+- the bill month (payment date, otherwise due date) equals the occurrence due
+  month; and
+- the houses are compatible.
+
+The matched occurrence then uses the **actual** bill amount, payer and split,
+and the bill no longer creates a second obligation. Prepaid credit for the
+recurring expense therefore applies to the matched bill, and a price change is
+handled automatically. Each occurrence is matched with at most one bill (the
+oldest created); additional bills in the same month stay normal bills. Bills
+only match occurrences that already exist, so set the recurring start date and
+reimbursement tracking accordingly. Settle or mark reimbursements from the
+recurring occurrence; the bill shows the same status.
+
 ### Default cost allocation by bill type
 
 Open **Settings → Bill types**, then create or edit a bill type. The default
