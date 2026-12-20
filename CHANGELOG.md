@@ -15,6 +15,18 @@
   Bills page. A re-import always waits for review, even with automatic import
   enabled, and the original email being delivered again stays ignored, so a
   deleted bill never comes back on its own.
+- Optional **Match bills from the same provider** setting on recurring
+  expenses. A real bill with the same provider (or, without one, the same
+  recurring-expense name) and the same due month (cash month for bills without a
+  due date) fulfils that month's occurrence, so
+  reimbursements are calculated once, from the actual bill amount, payer and
+  split, and prepaid credit applies to it. Off by default; unmatched bills and
+  occurrences behave as before.
+  Reimbursements recorded on a bill before it is matched follow it to its
+  occurrence (no double payment, advance not consumed again), a "done" mark can
+  be undone from the occurrence, the recurring dialog shows the matched data,
+  and matching is computed once per snapshot, summary or export. Forecasts are
+  unchanged.
 
 ## 0.24.0
 

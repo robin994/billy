@@ -123,6 +123,7 @@ const TEXT = {
     paid: 'Provider paid',
     autopay: 'Automatically record payment on the due date',
     autopayJoint: 'Also mark joint-account reimbursement complete',
+    matchProviderBills: 'Match bills from the same provider to this expense (reimbursements counted once)',
     unpaid: 'Provider unpaid',
     due: 'Due',
     reimbursements: 'User reimbursements',
@@ -562,6 +563,7 @@ const TEXT = {
     paid: 'Bolletta pagata',
     autopay: 'Registra automaticamente il pagamento alla scadenza',
     autopayJoint: 'Segna come completato anche il rimborso dal conto cointestato',
+    matchProviderBills: 'Abbina le bollette dello stesso fornitore a questa spesa (rimborsi calcolati una sola volta)',
     unpaid: 'Bolletta da pagare',
     due: 'Scadenza',
     reimbursements: 'Rimborsi tra utenti',
@@ -1001,6 +1003,7 @@ const TEXT = {
     paid: 'Ödendi',
     autopay: 'Ödemeyi son ödeme tarihinde otomatik olarak kaydet',
     autopayJoint: 'Ortak hesaba geri ödemeyi de tamamlandı olarak işaretle',
+    matchProviderBills: 'Aynı sağlayıcının faturalarını bu gidere eşleştir (geri ödemeler bir kez hesaplanır)',
     unpaid: 'Ödenmedi',
     due: 'Son ödeme',
     reimbursements: 'Kullanıcılar arası geri ödemeler',
@@ -5006,6 +5009,7 @@ class BillyRecurring extends HTMLElement {
         <label class="check"><input name="active" type="checkbox" ${row?.active !== false ? 'checked' : ''}><span>${escapeHtml(this._t('enabled'))}</span></label>
         <label class="check"><input name="autopay" type="checkbox" ${row?.autopay ? 'checked' : ''}><span>${escapeHtml(this._t('autopay'))}</span></label>
         <label class="check"><input name="autopay_joint" type="checkbox" ${row?.autopay_joint ? 'checked' : ''} ${row?.autopay ? '' : 'disabled'}><span>${escapeHtml(this._t('autopayJoint'))}</span></label>
+        <label class="check"><input name="match_provider_bills" type="checkbox" ${row?.match_provider_bills ? 'checked' : ''}><span>${escapeHtml(this._t('matchProviderBills'))}</span></label>
         <div class="span2 hint" data-fixed-term>${escapeHtml(this._t('recurringFixedTermHelp'))}</div>
         <div class="span2 notice" id="recurring-plan-preview" hidden></div>
         ${payers.length ? `<div class="span2 split-box"><div class="split-title"><strong>${escapeHtml(this._t('split'))}</strong><small>${escapeHtml(this._t('recurringSplitHelp'))}</small></div><div class="split-grid">${payers.map((payer) => `<label><span>${escapeHtml(payer.name)}</span><input class="recurring-split-input" data-payer="${escapeHtml(payer.id)}" type="number" min="0" max="100" step="0.01" value="${escapeHtml(splitMap.get(String(payer.id)) ?? 0)}"></label>`).join('')}</div><div id="recurring-split-total" class="split-total"></div></div>` : ''}
@@ -5140,6 +5144,7 @@ class BillyRecurring extends HTMLElement {
       active: values.get('active') === 'on',
       autopay: values.get('autopay') === 'on',
       autopay_joint: values.get('autopay') === 'on' && values.get('autopay_joint') === 'on',
+      match_provider_bills: values.get('match_provider_bills') === 'on',
     }
     const payerId = String(values.get('payer_id') || '')
     if (payerId) payload.payer_id = payerId
