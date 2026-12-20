@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Issue [#37](https://github.com/robin994/billy/issues/37): deleting an imported
+  bill no longer blocks importing the same invoice again. Forward the email
+  again, or use **Import again** under *Imported bills you later deleted* on the
+  Bills page. A re-import always waits for review, even with automatic import
+  enabled, and the original email being delivered again stays ignored, so a
+  deleted bill never comes back on its own.
+
 ## 0.24.0
 
 Released: 2026-12-19.

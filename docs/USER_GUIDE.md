@@ -292,6 +292,15 @@ Billy can use multiple IMAP integrations at the same time, which is useful when 
 
 The parser source configuration stores only the selected Home Assistant IMAP entry IDs. Mail credentials continue to be managed by Home Assistant.
 
+### Importing a deleted bill again
+
+If you delete a bill that was imported from email, you can bring it back in two
+ways: forward the invoice email again to a monitored mailbox, or open **Bills →
+Imported bills you later deleted** and select **Import again** (the original
+email must still be in the folder watched by the IMAP integration). Either way the bill waits for your review,
+even if the parser imports automatically. The original email being delivered
+again, for example after a restart, stays ignored.
+
 ## The community parser catalog
 
 Official/community parsers live in the separate [`billy-parser`](https://github.com/robin994/billy-parser) repository. Billy uses the scalable Catalog v2 layout:

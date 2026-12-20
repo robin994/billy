@@ -184,6 +184,11 @@ class ParserManager:
                         detail += f"; parser={parser_id}"
                     if expense_id:
                         detail += f"; expense_id={expense_id}"
+                    if self._bill_deleted(existing_source, self._bill_ids()):
+                        detail += (
+                            "; its bill was deleted: forward the email again "
+                            "or reimport it from Billy"
+                        )
                     self._set_ingestion_diagnostic(
                         envelope,
                         "duplicate",
@@ -288,6 +293,9 @@ class ParserManager:
                     parser_id=parser_id,
                 )
                 return None
+            # A deleted bill may have been removed on purpose, so importing it
+            # again always waits for review, whatever auto_import says.
+            replaces_deleted = self._replaces_deleted_bill(candidate, retry_import_id)
             if retry_import_id:
                 self._remove_import(retry_import_id)
             self._remove_source_errors(prefetch_key)
@@ -296,7 +304,8 @@ class ParserManager:
             self._set_ingestion_diagnostic(
                 envelope,
                 "pending",
-                f"Parser '{parser_id}' created import candidate {candidate.id}",
+                f"Parser '{parser_id}' created import candidate {candidate.id}"
+                + ("; waiting for review because its earlier bill was deleted" if replaces_deleted else ""),
                 parser_id=parser_id,
             )
             expected_checks = len(parser.get("verification", []) or [])
@@ -309,6 +318,7 @@ class ParserManager:
             )
             if (
                 config.get("auto_import", False)
+                and not replaces_deleted
                 and verification_complete
                 and candidate.confidence >= 90
             ):
@@ -1051,7 +1061,11 @@ class ParserManager:
         rows = self.storage.data.get("imports", [])
         if status:
             rows = [row for row in rows if row.get("status") == status]
-        return [dict(row) for row in rows[: max(1, min(int(limit), 500))]]
+        reimportable = self._reimportable_import_ids()
+        return [
+            {**row, "bill_deleted": True} if str(row.get("id")) in reimportable else dict(row)
+            for row in rows[: max(1, min(int(limit), 500))]
+        ]
 
     def get_import(self, import_id: str) -> dict[str, Any] | None:
         row = next((row for row in self.storage.data.get("imports", []) if row.get("id") == import_id), None)
@@ -1161,14 +1175,20 @@ class ParserManager:
         )
         if row is None:
             raise ValueError("Import candidate not found")
-        if row.get("status") not in {"error", "rejected"}:
-            raise ValueError("Only failed or rejected imports can be retried")
+        if (
+            row.get("status") not in {"error", "rejected"}
+            and str(row.get("id")) not in self._reimportable_import_ids()
+        ):
+            raise ValueError("Only failed, rejected or deleted-bill imports can be retried")
         source = dict(row.get("source") or {})
         if not source.get("entry_id") or not source.get("uid"):
             raise ValueError("Import does not contain enough IMAP source data")
         source_fingerprint = str(source.get("source_fingerprint") or "")
         if source_fingerprint:
             self._runtime_failed_fingerprints.discard(source_fingerprint)
+        # A failed attempt rewrites the row as an error. For a deleted bill that
+        # would let a later replay of the same email import it without review.
+        imported_row = dict(row) if row.get("status") == "imported" else None
         result = await self.async_process_imap_event(
             {
                 "entry_id": source.get("entry_id"),
@@ -1191,6 +1211,14 @@ class ParserManager:
             ),
             None,
         )
+        if current is not None and imported_row is not None:
+            # Nothing replaced the deleted bill: restore the row and say why.
+            current.clear()
+            current.update(imported_row)
+            await self.storage.async_save()
+            self._notify_import_updated()
+            detail = (self._last_ingestion or {}).get("detail")
+            raise ValueError(detail or "Retry did not produce an import candidate")
         if current is not None:
             current["error"] = current.get("error") or "Retry did not produce an import candidate"
             current["retried_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
@@ -1513,14 +1541,65 @@ class ParserManager:
     def _has_source_fingerprint(self, fingerprint: str) -> bool:
         return self._source_fingerprint_row(fingerprint) is not None
 
-    def _is_duplicate_candidate(self, candidate: BillCandidate) -> bool:
+    def _bill_ids(self) -> set[str]:
+        return {str(item.get("id") or "") for item in self.bill_manager.expenses}
+
+    @staticmethod
+    def _bill_deleted(row: dict[str, Any], bill_ids: set[str]) -> bool:
+        """Tell whether an imported row points to a bill that no longer exists."""
+        return (
+            row.get("status") == "imported"
+            and str(row.get("expense_id") or "") not in bill_ids
+        )
+
+    @staticmethod
+    def _same_bill(row: dict[str, Any], candidate: BillCandidate) -> bool:
         semantic = candidate.source.get("semantic_fingerprint")
+        return row.get("fingerprint") == candidate.fingerprint or bool(
+            semantic and row.get("source", {}).get("semantic_fingerprint") == semantic
+        )
+
+    def _is_duplicate_candidate(self, candidate: BillCandidate) -> bool:
+        bill_ids = self._bill_ids()
+        return any(
+            self._same_bill(row, candidate) and not self._bill_deleted(row, bill_ids)
+            for row in self.storage.data.get("imports", [])
+        )
+
+    def _replaces_deleted_bill(
+        self, candidate: BillCandidate, retry_import_id: str | None
+    ) -> bool:
+        bill_ids = self._bill_ids()
+        return any(
+            self._bill_deleted(row, bill_ids)
+            and (row.get("id") == retry_import_id or self._same_bill(row, candidate))
+            for row in self.storage.data.get("imports", [])
+        )
+
+    def _reimportable_import_ids(self) -> set[str]:
+        """Imports whose bill was deleted and that no other row has replaced.
+
+        Only the newest row is offered when the same bill was deleted twice.
+        """
+        bill_ids = self._bill_ids()
+        orphaned: list[tuple[str, set[str]]] = []
+        seen: set[str] = set()
         for row in self.storage.data.get("imports", []):
-            if row.get("fingerprint") == candidate.fingerprint:
-                return True
-            if semantic and row.get("source", {}).get("semantic_fingerprint") == semantic:
-                return True
-        return False
+            keys = {
+                str(value)
+                for value in (row.get("fingerprint"), row.get("source", {}).get("semantic_fingerprint"))
+                if value
+            }
+            if self._bill_deleted(row, bill_ids):
+                orphaned.append((str(row.get("id")), keys))
+            else:
+                seen |= keys
+        reimportable: set[str] = set()
+        for import_id, keys in orphaned:  # newest first, like the history
+            if not keys & seen:
+                reimportable.add(import_id)
+            seen |= keys
+        return reimportable
 
     @staticmethod
     def _prefetch_fingerprint(envelope: MailEnvelope) -> str:
