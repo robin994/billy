@@ -327,3 +327,33 @@ def test_reject_from_ui_fires_once():
     assert (event["entry_id"], event["uid"]) == ("mail", "7")
     assert event["import_id"] == candidate["id"]
     assert "expense_id" not in event
+
+
+def test_retry_of_rejected_import_creates_a_new_pending_candidate():
+    harness = _Harness()
+    rejected = harness.process()
+    harness.run("async_reject", rejected["id"])
+    harness.log.clear()
+    result = harness.run("async_retry", rejected["id"])
+
+    assert result["status"] == "pending"
+    assert result["id"] != rejected["id"]
+    assert [row["id"] for row in harness.rows] == [result["id"]]
+    assert [data["outcome"] for data in harness.events] == ["pending"]
+    assert harness.events[0]["import_id"] == result["id"]
+
+
+def test_retry_of_rejected_import_still_detects_other_duplicates():
+    harness = _Harness()
+    rejected = harness.process()
+    harness.run("async_reject", rejected["id"])
+    other = {**harness.rows[0], "id": "other-import", "status": "pending"}
+    harness.rows.append(other)
+    harness.log.clear()
+    result = harness.run("async_retry", rejected["id"])
+
+    assert result["id"] == rejected["id"]
+    assert result["status"] == "rejected"
+    assert [row["id"] for row in harness.rows] == [rejected["id"], "other-import"]
+    assert [data["outcome"] for data in harness.events] == ["duplicate"]
+    assert harness.events[0]["import_id"] == "other-import"

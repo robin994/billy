@@ -288,7 +288,10 @@ class ParserManager:
                 source_fingerprint=prefetch_key,
                 attachment_hashes=attachment_hashes,
             )
-            duplicate = self._duplicate_import_row(candidate)
+            # The row being retried is replaced below, so it is not a duplicate.
+            duplicate = self._duplicate_import_row(
+                candidate, exclude_id=retry_import_id
+            )
             if duplicate is not None:
                 self._remove_source_errors(prefetch_key)
                 self._runtime_failed_fingerprints.discard(prefetch_key)
@@ -1546,9 +1549,13 @@ class ParserManager:
     def _has_source_fingerprint(self, fingerprint: str) -> bool:
         return self._source_fingerprint_row(fingerprint) is not None
 
-    def _duplicate_import_row(self, candidate: BillCandidate) -> dict[str, Any] | None:
+    def _duplicate_import_row(
+        self, candidate: BillCandidate, *, exclude_id: str | None = None
+    ) -> dict[str, Any] | None:
         semantic = candidate.source.get("semantic_fingerprint")
         for row in self.storage.data.get("imports", []):
+            if exclude_id and row.get("id") == exclude_id:
+                continue
             if row.get("fingerprint") == candidate.fingerprint:
                 return row
             if semantic and row.get("source", {}).get("semantic_fingerprint") == semantic:

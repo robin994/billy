@@ -7,6 +7,8 @@
   email, including approvals and rejections from the UI, so automations can mark
   or move an email only after Billy has handled it. See the user guide for an
   `imap.seen` example.
+- Fix **Retry** on a rejected import: it was reported as a duplicate of itself
+  and stayed rejected.
 
 ## 0.24.0
 
