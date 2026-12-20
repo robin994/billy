@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Issue [#36](https://github.com/robin994/billy/issues/36): fire the
+  `bill_tracker_email_processed` event with the outcome of each processed IMAP
+  email, including approvals and rejections from the UI, so automations can mark
+  or move an email only after Billy has handled it. See the user guide for an
+  `imap.seen` example.
+- Fix **Retry** on a rejected import: it was reported as a duplicate of itself
+  and stayed rejected.
 - Issue [#37](https://github.com/robin994/billy/issues/37): deleting an imported
   bill no longer blocks importing the same invoice again. Forward the email
   again, or use **Import again** under *Imported bills you later deleted* on the

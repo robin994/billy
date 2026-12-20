@@ -84,6 +84,7 @@ def _parser_class():
         "ImapSourceError": error, "ParserError": error, "ParserValidationError": error,
         "PdfExtractionError": error, "MAX_IMPORT_HISTORY": 500,
         "EVENT_IMPORT_UPDATED": "bill_tracker_import_updated",
+        "EVENT_EMAIL_PROCESSED": "bill_tracker_email_processed",
         "MailEnvelope": models.MailEnvelope, "MailPart": models.MailPart,
         "DocumentBundle": models.DocumentBundle, "BillCandidate": models.BillCandidate,
         "_LOGGER": SimpleNamespace(**{level: lambda *_args: None for level in ("debug", "warning", "exception")}),
@@ -217,3 +218,16 @@ def test_failed_reimport_cannot_bring_the_bill_back_after_a_restart(manager):
     assert receive(parser, "1") is None
     assert outcome(parser) == "duplicate"
     assert manager.expenses == []
+
+
+@pytest.mark.parametrize("auto_import", [False, True])
+def test_reimport_of_a_deleted_bill_fires_one_pending_event(manager, auto_import):
+    parser = build(manager, auto_import=auto_import)
+    import_then_delete(parser, manager)
+    events = []
+    parser.hass.bus.async_fire = lambda name, data=None: events.append((name, data))
+
+    receive(parser, "2")
+
+    outcomes = [data["outcome"] for name, data in events if name == "bill_tracker_email_processed"]
+    assert outcomes == ["pending"]
