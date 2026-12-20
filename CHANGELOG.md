@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Issue [#36](https://github.com/robin994/billy/issues/36): fire the
+  `bill_tracker_email_processed` event with the outcome of each processed IMAP
+  email, including approvals and rejections from the UI, so automations can mark
+  or move an email only after Billy has handled it. See the user guide for an
+  `imap.seen` example.
+
 ## 0.24.0
 
 Released: 2026-12-19.

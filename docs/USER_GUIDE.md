@@ -292,6 +292,43 @@ Billy can use multiple IMAP integrations at the same time, which is useful when 
 
 The parser source configuration stores only the selected Home Assistant IMAP entry IDs. Mail credentials continue to be managed by Home Assistant.
 
+## Automations on processed emails
+
+Billy fires the `bill_tracker_email_processed` event on the Home Assistant event bus when it has finished handling an IMAP message, so an automation can mark or file the email only after Billy is done with it.
+
+| Field | Content |
+| --- | --- |
+| `entry_id` | IMAP integration entry that received the message |
+| `uid` | IMAP UID of the message |
+| `sender`, `subject` | Message metadata |
+| `outcome` | `pending`, `imported`, `rejected`, `duplicate`, `ignored` or `error` |
+| `detail` | Human-readable explanation, in English |
+| `parser_id` | Parser involved; empty when none is known |
+| `at` | Time of the event |
+| `import_id` | Billy import queue entry, only when there is one |
+| `expense_id` | Imported bill, only when there is one |
+
+An automatic import fires a single `imported` event, after the PDF archive step when archiving is enabled. A candidate awaiting review fires `pending`, followed by a second event when you approve it (`imported`, or `error` if the import fails) or reject it (`rejected`).
+
+The event also fires for messages Billy does nothing with (`ignored`), so always filter on `outcome`. This example marks an email as read once its bill has been imported:
+
+```yaml
+alias: Billy - mark imported bill emails as read
+mode: queued
+triggers:
+  - trigger: event
+    event_type: bill_tracker_email_processed
+    event_data:
+      outcome: imported
+actions:
+  - action: imap.seen
+    data:
+      entry: "{{ trigger.event.data.entry_id }}"
+      uid: "{{ trigger.event.data.uid }}"
+```
+
+> **Warning — moving emails:** Billy fetches the message again by its UID when you approve a candidate (to archive the PDF) or retry a failed or rejected import. If `imap.move` has moved a message whose candidate is still `pending`, Billy can no longer retrieve the PDF from the email: the bill is still imported, but without its attachment. Use `imap.move` only on `imported` events, not on `pending`, `error`, `rejected` or `duplicate` ones (a duplicate can refer to a candidate still awaiting review).
+
 ## The community parser catalog
 
 Official/community parsers live in the separate [`billy-parser`](https://github.com/robin994/billy-parser) repository. Billy uses the scalable Catalog v2 layout:

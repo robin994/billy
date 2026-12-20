@@ -25,6 +25,7 @@ from .validator import ParserValidationError, load_parser_yaml, validate_parser
 
 _LOGGER = logging.getLogger(__name__)
 EVENT_IMPORT_UPDATED = "bill_tracker_import_updated"
+EVENT_EMAIL_PROCESSED = "bill_tracker_email_processed"
 MAX_IMPORT_HISTORY = 500
 FEEDBACK_SOURCE_UNKNOWN = (
     "Unable to submit feedback because the parser source revision is unknown. "
@@ -112,6 +113,7 @@ class ParserManager:
                 envelope,
                 "ignored",
                 "IMAP event is missing entry_id or uid",
+                import_id=retry_import_id,
             )
             return None
         enabled_entries = set(self.storage.data.get("source_entry_ids", []))
@@ -120,7 +122,9 @@ class ParserManager:
                 f"IMAP source '{envelope.entry_id}' is not enabled in Billy; "
                 f"selected sources: {', '.join(sorted(enabled_entries)) or 'none'}"
             )
-            self._set_ingestion_diagnostic(envelope, "ignored", detail)
+            self._set_ingestion_diagnostic(
+                envelope, "ignored", detail, import_id=retry_import_id
+            )
             _LOGGER.warning("Billy ignored IMAP UID %s: %s", envelope.uid, detail)
             return None
 
@@ -145,7 +149,9 @@ class ParserManager:
                 "No enabled Billy parser matched the email prefilter; "
                 f"enabled parsers: {', '.join(enabled_parser_ids) or 'none'}"
             )
-            self._set_ingestion_diagnostic(envelope, "ignored", detail)
+            self._set_ingestion_diagnostic(
+                envelope, "ignored", detail, import_id=retry_import_id
+            )
             return None
 
         prefetch_key = self._prefetch_fingerprint(envelope)
@@ -189,6 +195,8 @@ class ParserManager:
                         "duplicate",
                         detail,
                         parser_id=parser_id or None,
+                        import_id=existing_id,
+                        expense_id=expense_id,
                     )
                     return None
 
@@ -227,19 +235,20 @@ class ParserManager:
                 if fetch_error:
                     detail += f"; full IMAP fetch failed: {fetch_error}"
                 _LOGGER.warning("Billy automatic parsing skipped IMAP UID %s: %s", envelope.uid, detail)
-                self._set_ingestion_diagnostic(
-                    envelope,
-                    "error",
-                    detail,
-                    parser_id=parser_id,
-                )
-                await self._record_error(
+                error_id = await self._record_error(
                     envelope,
                     prefetch_key,
                     detail,
                     import_id=retry_import_id,
                     parser_id=parser_id,
                     category_id=str(config.get("category_id") or ""),
+                )
+                self._set_ingestion_diagnostic(
+                    envelope,
+                    "error",
+                    detail,
+                    parser_id=parser_id,
+                    import_id=error_id,
                 )
                 return None
             matches.sort(key=lambda item: (item[0] / max(1, item[1]), item[0]), reverse=True)
@@ -249,19 +258,20 @@ class ParserManager:
             if not matched:
                 detail = f"Parser '{parser_id}' detection dropped below threshold after document loading ({score}/{threshold})"
                 _LOGGER.warning("Billy automatic parsing skipped IMAP UID %s: %s", envelope.uid, detail)
-                self._set_ingestion_diagnostic(
-                    envelope,
-                    "error",
-                    detail,
-                    parser_id=parser_id,
-                )
-                await self._record_error(
+                error_id = await self._record_error(
                     envelope,
                     prefetch_key,
                     detail,
                     import_id=retry_import_id,
                     parser_id=parser_id,
                     category_id=str(config.get("category_id") or ""),
+                )
+                self._set_ingestion_diagnostic(
+                    envelope,
+                    "error",
+                    detail,
+                    parser_id=parser_id,
+                    import_id=error_id,
                 )
                 return None
             parsed = self.engine.parse(parser, envelope, documents)
@@ -278,7 +288,8 @@ class ParserManager:
                 source_fingerprint=prefetch_key,
                 attachment_hashes=attachment_hashes,
             )
-            if self._is_duplicate_candidate(candidate):
+            duplicate = self._duplicate_import_row(candidate)
+            if duplicate is not None:
                 self._remove_source_errors(prefetch_key)
                 self._runtime_failed_fingerprints.discard(prefetch_key)
                 self._set_ingestion_diagnostic(
@@ -286,6 +297,8 @@ class ParserManager:
                     "duplicate",
                     f"Parser '{parser_id}' produced a bill already known to Billy",
                     parser_id=parser_id,
+                    import_id=duplicate.get("id"),
+                    expense_id=duplicate.get("expense_id"),
                 )
                 return None
             if retry_import_id:
@@ -293,12 +306,6 @@ class ParserManager:
             self._remove_source_errors(prefetch_key)
             self._runtime_failed_fingerprints.discard(prefetch_key)
             await self._record_candidate(candidate)
-            self._set_ingestion_diagnostic(
-                envelope,
-                "pending",
-                f"Parser '{parser_id}' created import candidate {candidate.id}",
-                parser_id=parser_id,
-            )
             expected_checks = len(parser.get("verification", []) or [])
             verification_complete = (
                 expected_checks == 0
@@ -307,41 +314,56 @@ class ParserManager:
                     and all(item.get("match", False) for item in verification)
                 )
             )
-            if (
+            auto_import = (
                 config.get("auto_import", False)
                 and verification_complete
                 and candidate.confidence >= 90
-            ):
-                await self.async_approve(candidate.id)
+            )
+            self._set_ingestion_diagnostic(
+                envelope,
+                "pending",
+                f"Parser '{parser_id}' created import candidate {candidate.id}",
+                parser_id=parser_id,
+                import_id=candidate.id,
+                # An automatic import reports its final outcome below instead.
+                emit=not auto_import,
+            )
+            if auto_import:
+                approved = await self.async_approve(candidate.id, emit_event=False)
                 self._set_ingestion_diagnostic(
                     envelope,
                     "imported",
                     f"Parser '{parser_id}' automatically imported candidate {candidate.id}",
                     parser_id=parser_id,
+                    import_id=candidate.id,
+                    expense_id=approved.get("expense_id"),
                 )
             return self.get_import(candidate.id)
         except (ParserError, ParserValidationError, PdfExtractionError, ValueError, RuntimeError) as err:
             _LOGGER.warning("Billy automatic parsing failed for IMAP UID %s: %s", envelope.uid, err)
-            self._set_ingestion_diagnostic(envelope, "error", str(err))
-            await self._record_error(
+            error_id = await self._record_error(
                 envelope,
                 prefetch_key,
                 str(err),
                 import_id=retry_import_id,
             )
+            self._set_ingestion_diagnostic(
+                envelope, "error", str(err), import_id=error_id
+            )
             return None
         except Exception as err:  # noqa: BLE001 - source events must never break HA
             _LOGGER.exception("Unexpected Billy parser error")
-            self._set_ingestion_diagnostic(
-                envelope,
-                "error",
-                f"Unexpected error: {err}",
-            )
-            await self._record_error(
+            error_id = await self._record_error(
                 envelope,
                 prefetch_key,
                 f"Unexpected error: {err}",
                 import_id=retry_import_id,
+            )
+            self._set_ingestion_diagnostic(
+                envelope,
+                "error",
+                f"Unexpected error: {err}",
+                import_id=error_id,
             )
             return None
 
@@ -1057,7 +1079,9 @@ class ParserManager:
         row = next((row for row in self.storage.data.get("imports", []) if row.get("id") == import_id), None)
         return dict(row) if row else None
 
-    async def async_approve(self, import_id: str) -> dict[str, Any]:
+    async def async_approve(
+        self, import_id: str, *, emit_event: bool = True
+    ) -> dict[str, Any]:
         row = next((row for row in self.storage.data.get("imports", []) if row.get("id") == import_id), None)
         if row is None:
             raise ValueError("Import candidate not found")
@@ -1083,6 +1107,8 @@ class ParserManager:
             row["error"] = str(err)
             await self.storage.async_save()
             self._notify_import_updated()
+            if emit_event:
+                self._fire_row_processed(row, "error", str(err))
             raise
         row["status"] = "imported"
         row["expense_id"] = expense.get("id")
@@ -1096,6 +1122,9 @@ class ParserManager:
             # Document archiving is optional. An already imported bill must
             # never become a failed/duplicate import when a PDF is unavailable.
             _LOGGER.warning("Billy PDF archive skipped for import %s: %s", import_id, err)
+        # Fired after archiving, so automations may now move the source email.
+        if emit_event:
+            self._fire_row_processed(row, "imported", f"Import candidate {import_id} approved")
         return dict(row)
 
     async def _archive_import_attachment(
@@ -1144,10 +1173,13 @@ class ParserManager:
             raise ValueError("Import candidate not found")
         if row.get("status") == "imported":
             raise ValueError("Imported candidates cannot be rejected")
+        already_rejected = row.get("status") == "rejected"
         row["status"] = "rejected"
         row["rejected_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
         await self.storage.async_save()
         self._notify_import_updated()
+        if not already_rejected:
+            self._fire_row_processed(row, "rejected", f"Import candidate {import_id} rejected")
         return dict(row)
 
     async def async_retry(self, import_id: str) -> dict[str, Any]:
@@ -1423,7 +1455,7 @@ class ParserManager:
         import_id: str | None = None,
         parser_id: str | None = None,
         category_id: str | None = None,
-    ) -> None:
+    ) -> str:
         row = next(
             (
                 item
@@ -1479,6 +1511,7 @@ class ParserManager:
         self._runtime_failed_fingerprints.add(source_fingerprint)
         await self.storage.async_save()
         self._notify_import_updated()
+        return payload["id"]
 
     def _remove_import(self, import_id: str) -> None:
         imports = self.storage.data.setdefault("imports", [])
@@ -1513,14 +1546,14 @@ class ParserManager:
     def _has_source_fingerprint(self, fingerprint: str) -> bool:
         return self._source_fingerprint_row(fingerprint) is not None
 
-    def _is_duplicate_candidate(self, candidate: BillCandidate) -> bool:
+    def _duplicate_import_row(self, candidate: BillCandidate) -> dict[str, Any] | None:
         semantic = candidate.source.get("semantic_fingerprint")
         for row in self.storage.data.get("imports", []):
             if row.get("fingerprint") == candidate.fingerprint:
-                return True
+                return row
             if semantic and row.get("source", {}).get("semantic_fingerprint") == semantic:
-                return True
-        return False
+                return row
+        return None
 
     @staticmethod
     def _prefetch_fingerprint(envelope: MailEnvelope) -> str:
@@ -1566,6 +1599,9 @@ class ParserManager:
         detail: str,
         *,
         parser_id: str | None = None,
+        import_id: str | None = None,
+        expense_id: str | None = None,
+        emit: bool = True,
     ) -> None:
         self._last_ingestion = {
             "uid": envelope.uid,
@@ -1577,3 +1613,41 @@ class ParserManager:
             "parser_id": parser_id or "",
             "at": datetime.now().astimezone().isoformat(timespec="seconds"),
         }
+        if emit:
+            self._fire_email_processed(
+                self._last_ingestion, import_id=import_id, expense_id=expense_id
+            )
+
+    def _fire_row_processed(self, row: dict[str, Any], outcome: str, detail: str) -> None:
+        """Report a decision on a stored import, outside the ingestion diagnostic."""
+        source = row.get("source") or {}
+        if not source.get("entry_id") or not source.get("uid"):
+            return
+        self._fire_email_processed(
+            {
+                "entry_id": str(source["entry_id"]),
+                "uid": str(source["uid"]),
+                "sender": str(source.get("sender") or ""),
+                "subject": str(source.get("subject") or ""),
+                "outcome": outcome,
+                "detail": detail,
+                "parser_id": str(row.get("parser_id") or ""),
+                "at": datetime.now().astimezone().isoformat(timespec="seconds"),
+            },
+            import_id=row.get("id"),
+            expense_id=row.get("expense_id"),
+        )
+
+    def _fire_email_processed(
+        self,
+        payload: dict[str, Any],
+        *,
+        import_id: str | None = None,
+        expense_id: str | None = None,
+    ) -> None:
+        data = dict(payload)
+        if import_id:
+            data["import_id"] = str(import_id)
+        if expense_id:
+            data["expense_id"] = str(expense_id)
+        self.hass.bus.async_fire(EVENT_EMAIL_PROCESSED, data)
