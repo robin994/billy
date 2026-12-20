@@ -129,3 +129,114 @@ def test_flag_survives_reload_and_update_without_the_flag_keeps_it(manager):
         payer_id=alice, split=rule["split"], match_provider_bills=False,
     ))
     assert manager.recurring_expenses[0]["match_provider_bills"] is False
+
+
+def settle_bill(manager, bob, alice, bill_id, amount):
+    return run(manager.async_add_settlement(
+        from_payer_id=bob, to_payer_id=alice, amount=amount,
+        line_items=[{"kind": "expense", "id": bill_id, "amount": amount}],
+    ))
+
+
+def test_bill_settled_before_its_occurrence_exists_is_not_paid_twice(manager):
+    """Review #1: advance, bill arrives first, Bob settles it, then the occurrence appears."""
+    alice, bob, occurrence, bill = prepare(manager)
+    run(manager.async_add_prepayment(
+        from_payer_id=bob, to_payer_id=alice, recurring_id="streaming", amount=12, note="advance",
+    ))
+    created = bill("10")  # no occurrence yet: still a plain bill
+    assert manager.debts()[0]["amount"] == 12
+    settle_bill(manager, bob, alice, created["id"], 12)
+    assert manager.debts() == []
+
+    manager.recurring_occurrences.append(occurrence("10"))  # now it materializes and matches
+
+    # The settlement follows the bill to its occurrence, so the advance is not consumed.
+    assert manager.debts() == []
+    credit = manager.prepaid_credits()[0]
+    assert credit["remaining_amount"] == 12 and credit["used_amount"] == 0
+    occurrence_state = manager.snapshot()["recurring_occurrences"][0]
+    assert occurrence_state["reimbursement_status"] == "done"
+    # And the bill stays settled instead of going back to pending.
+    bill_state = next(x for x in manager.snapshot()["expenses"] if x["id"] == created["id"])
+    assert bill_state["reimbursement_status"] == "done"
+    # The unspent advance covers the next month.
+    manager.recurring_occurrences.append(occurrence("11"))
+    bill("11")
+    assert manager.debts() == []
+    assert manager.prepaid_credits()[0]["remaining_amount"] == 0
+
+
+def test_bill_settled_before_matching_stays_settled_without_credit(manager):
+    alice, bob, occurrence, bill = prepare(manager)
+    created = bill("10")
+    settle_bill(manager, bob, alice, created["id"], 12)
+    manager.recurring_occurrences.append(occurrence("10"))
+    assert manager.debts() == []
+    state = next(x for x in manager.snapshot()["expenses"] if x["id"] == created["id"])
+    assert state["reimbursement_status"] == "done"
+
+
+def test_marking_done_before_matching_can_still_be_undone_from_the_occurrence(manager):
+    """Review #2: done on the bill, then matched, then unticked on the occurrence."""
+    alice, bob, occurrence, bill = prepare(manager)
+    created = bill("10")
+    run(manager.async_set_reimbursement_done(created["id"], True))
+    manager.recurring_occurrences.append(occurrence("10"))
+    assert manager.debts() == []
+    assert manager.snapshot()["recurring_occurrences"][0]["reimbursement_status"] == "done"
+
+    run(manager.async_set_recurring_reimbursement_done("streaming@2026-10-01", False))
+
+    assert manager.snapshot()["recurring_occurrences"][0]["reimbursement_status"] == "pending"
+    assert manager.debts()[0]["amount"] == 12
+    bill_state = next(x for x in manager.snapshot()["expenses"] if x["id"] == created["id"])
+    assert bill_state["reimbursement_status"] == "pending"
+    # Ticking again works the other way round too.
+    run(manager.async_set_recurring_reimbursement_done("streaming@2026-10-01", True))
+    assert manager.debts() == []
+
+
+def test_linked_bill_cannot_be_toggled_directly(manager):
+    alice, bob, occurrence, bill = prepare(manager)
+    manager.recurring_occurrences.append(occurrence("10"))
+    created = bill("10")
+    with pytest.raises(ValueError):
+        run(manager.async_set_reimbursement_done(created["id"], True))
+    assert manager.debts()[0]["amount"] == 12
+    assert not any(x.get("reimbursement_manual_done") for x in manager.expenses)
+
+
+def test_recurring_dialog_shows_the_same_matched_data_as_the_snapshot(manager):
+    """Review #3: the rule's dialog list uses the effective (matched) occurrences."""
+    alice, bob, occurrence, bill = prepare(manager)
+    manager.recurring_occurrences.append(occurrence("10"))
+    created = bill("10", 30)
+    snapshot = manager.snapshot()
+    rule = snapshot["recurring_expenses"][0]
+    dialog = rule["reimbursement_occurrences"][0]
+    listed = snapshot["recurring_occurrences"][0]
+    assert dialog["amount"] == listed["amount"] == 30
+    assert dialog["linked_bill_id"] == created["id"]
+    run(manager.async_set_recurring_reimbursement_done("streaming@2026-10-01", True))
+    snapshot = manager.snapshot()
+    assert snapshot["recurring_occurrences"][0]["reimbursement_status"] == "done"
+    assert snapshot["recurring_expenses"][0]["reimbursement_occurrences"][0]["reimbursement_status"] == "done"
+
+
+def test_matching_is_computed_once_per_snapshot(manager, monkeypatch):
+    """Review #4: no per-bill recomputation of the whole matching."""
+    alice, bob, occurrence, bill = prepare(manager)
+    for month in ("10", "11", "12"):
+        manager.recurring_occurrences.append(occurrence(month))
+        bill(month)
+    calls = []
+    original = type(manager)._recurring_bill_matches
+
+    def counting(self):
+        calls.append(1)
+        return original(self)
+
+    monkeypatch.setattr(type(manager), "_recurring_bill_matches", counting)
+    manager.snapshot()
+    assert len(calls) == 1

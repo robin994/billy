@@ -8,6 +8,10 @@
   reimbursements are calculated once, from the actual bill amount, payer and
   split, and prepaid credit applies to it. Off by default; unmatched bills and
   occurrences behave as before.
+  Reimbursements recorded on a bill before it is matched follow it to its
+  occurrence (no double payment, advance not consumed again), a "done" mark can
+  be undone from the occurrence, the recurring dialog shows the matched data,
+  and matching is computed once per snapshot. Forecasts are unchanged.
 
 ## 0.24.0
 

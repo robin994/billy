@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from calendar import monthrange
 from collections import defaultdict
+from contextlib import contextmanager
 from copy import copy, deepcopy
 from datetime import date, datetime, timedelta
 import json
@@ -897,6 +898,11 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
                 raise billy_error("expense_no_reimbursement")
             if state["has_recorded_settlement"]:
                 raise billy_error("expense_settlement_linked")
+            if state.get("linked_recurring_occurrence_id") or not state.get("can_toggle", True):
+                raise ValueError(
+                    "This bill is matched with a recurring expense; "
+                    "change its reimbursement from the recurring expense"
+                )
             item["reimbursement_manual_done"] = bool(done)
             item["reimbursement_manual_at"] = (
                 datetime.now().astimezone().isoformat(timespec="seconds") if done else None
@@ -1400,19 +1406,37 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
         )
         if item is None:
             return None
-        state = self._recurring_occurrence_reimbursement_state(item)
+        # Judge the occurrence as it is shown: with a matched bill's real data
+        # and the reimbursements recorded on that bill.
+        effective = next(
+            (x for x in self._matching()["occurrences"] if x.get("id") == occurrence_id),
+            item,
+        )
+        state = self._recurring_occurrence_reimbursement_state(effective)
         if state["status"] == "none":
             raise billy_error("recurring_no_reimbursement")
         if state["has_recorded_settlement"]:
             raise billy_error("recurring_settlement_linked")
         if not state["can_toggle"]:
             raise ValueError("Undo prepaid reimbursements before changing this occurrence manually")
+        stamp = datetime.now().astimezone().isoformat(timespec="seconds") if done else None
         item["reimbursement_manual_done"] = bool(done)
-        item["reimbursement_manual_at"] = (
-            datetime.now().astimezone().isoformat(timespec="seconds") if done else None
-        )
+        item["reimbursement_manual_at"] = stamp
+        # A matched pair is one reimbursement: keep the bill's flag in step so
+        # unticking the occurrence really clears it.
+        linked_bill_id = str(effective.get("linked_bill_id") or "")
+        if linked_bill_id:
+            for bill in self.expenses:
+                if str(bill.get("id") or "") == linked_bill_id:
+                    bill["reimbursement_manual_done"] = bool(done)
+                    bill["reimbursement_manual_at"] = stamp
+                    break
         await self._save_and_notify()
-        return self._public_recurring_occurrence(item)
+        shown = next(
+            (x for x in self._matching()["occurrences"] if x.get("id") == occurrence_id),
+            item,
+        )
+        return self._public_recurring_occurrence(shown)
 
     def _recurring_payment_due(self, recurring: dict[str, Any], due_date: str) -> bool:
         """A paid installment must match an actual date on the rule's schedule."""
@@ -2066,49 +2090,116 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
                     break
         return matches
 
-    def _effective_recurring_occurrences(
-        self,
-    ) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
-        """Return occurrences with matched bills' actual amount, payer and split.
+    _match_cache: dict[str, Any] | None = None
 
-        The returned dicts are copies. Reimbursements for a matched pair are
-        therefore computed once, from the real bill, and prepaid credit scoped
-        to the recurring rule applies to it.
+    def _compute_matching(self) -> dict[str, Any]:
+        """Match bills with occurrences once and derive the effective ledger.
+
+        Returns the occurrences carrying the real bill's amount/payer/split, a
+        ``linked`` map (bill id -> effective occurrence) and the settlements with
+        reimbursements recorded on a matched bill re-pointed to its occurrence,
+        so a bill settled before it was matched is neither paid twice nor
+        consumed again from prepaid credit.
         """
         matches = self._recurring_bill_matches()
         if not matches:
-            return self.recurring_occurrences, {}
-        effective: list[dict[str, Any]] = []
+            return {
+                "occurrences": self.recurring_occurrences, "matches": {},
+                "linked": {}, "settlements": self.settlements,
+            }
+        bill_to_occurrence = {
+            str(bill.get("id") or ""): occurrence_id
+            for occurrence_id, bill in matches.items()
+        }
+        occurrences: list[dict[str, Any]] = []
+        linked: dict[str, dict[str, Any]] = {}
         for occurrence in self.recurring_occurrences:
             bill = matches.get(str(occurrence.get("id")))
             if bill is None:
-                effective.append(occurrence)
+                occurrences.append(occurrence)
                 continue
-            effective.append({
+            effective = {
                 **occurrence,
                 "amount": float(bill.get("amount", 0.0) or 0.0),
                 "payer_id": bill.get("payer_id"),
                 "split": [dict(part) for part in bill.get("split", [])],
+                # Both flags are set together by the toggle, so either side can undo.
                 "reimbursement_manual_done": bool(
                     occurrence.get("reimbursement_manual_done", False)
                     or bill.get("reimbursement_manual_done", False)
                 ),
                 "linked_bill_id": str(bill.get("id") or ""),
+            }
+            occurrences.append(effective)
+            linked[str(bill.get("id") or "")] = effective
+        settlements: list[dict[str, Any]] = []
+        for settlement in self.settlements:
+            expense_ids = [str(v) for v in settlement.get("expense_ids", []) if v]
+            lines = settlement.get("line_items") or []
+            hit_ids = [v for v in expense_ids if v in bill_to_occurrence]
+            hit_lines = any(
+                row.get("kind") == "expense" and str(row.get("id")) in bill_to_occurrence
+                for row in lines
+            )
+            if not hit_ids and not hit_lines:
+                settlements.append(settlement)
+                continue
+            known = [str(v) for v in settlement.get("recurring_occurrence_ids", []) if v]
+            for value in hit_ids:
+                if bill_to_occurrence[value] not in known:
+                    known.append(bill_to_occurrence[value])
+            settlements.append({
+                **settlement,
+                "expense_ids": [v for v in expense_ids if v not in bill_to_occurrence],
+                "recurring_occurrence_ids": known,
+                "line_items": [
+                    {**row, "kind": "recurring", "id": bill_to_occurrence[str(row.get("id"))]}
+                    if row.get("kind") == "expense" and str(row.get("id")) in bill_to_occurrence
+                    else row
+                    for row in lines
+                ],
             })
-        return effective, matches
+        return {
+            "occurrences": occurrences, "matches": matches,
+            "linked": linked, "settlements": settlements,
+        }
+
+    def _matching(self) -> dict[str, Any]:
+        cache = self._match_cache
+        return cache if cache is not None else self._compute_matching()
+
+    @contextmanager
+    def _matching_scope(self):
+        """Compute the bill/occurrence matching once for a whole snapshot or read."""
+        if self._match_cache is not None:
+            yield
+            return
+        self._match_cache = self._compute_matching()
+        try:
+            yield
+        finally:
+            self._match_cache = None
+
+    def _effective_recurring_occurrences(
+        self,
+    ) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
+        matching = self._matching()
+        return matching["occurrences"], matching["matches"]
 
     def _prepayment_projection(self) -> tuple[list[dict[str, Any]], dict[tuple[str, str, str], int]]:
-        occurrences, _ = self._effective_recurring_occurrences()
-        return project_prepayments(
-            self.prepayments, occurrences,
-            self.recurring_expenses, self.settlements,
-        )
+        matching = self._matching()
+        if "projection" not in matching:
+            matching["projection"] = project_prepayments(
+                self.prepayments, matching["occurrences"],
+                self.recurring_expenses, matching["settlements"],
+            )
+        return matching["projection"]
 
     def prepaid_credits(self) -> list[dict[str, Any]]:
         """List original transfers and their current, derived unspent credit."""
         if not getattr(self, "prepayments", []):
             return []
-        credits, _ = self._prepayment_projection()
+        credits = [dict(row) for row in self._prepayment_projection()[0]]
         for credit in credits:
             source = self.payer(str(credit.get("from_payer_id") or ""))
             target = self.payer(str(credit.get("to_payer_id") or ""))
@@ -2267,12 +2358,13 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
         """Build outstanding reimbursements independently from bill payment status."""
         labels = getattr(self, "display_labels", {})
         self._sync_recurring_occurrences()
-        effective_occurrences, matched_bills = (
-            self._effective_recurring_occurrences()
-            if hasattr(self, "_effective_recurring_occurrences")
-            else (self.recurring_occurrences, {})
+        matching = (
+            self._matching() if hasattr(self, "_matching")
+            else {"occurrences": self.recurring_occurrences, "matches": {},
+                  "settlements": self.settlements}
         )
-        covered_bill_ids = {str(bill.get("id")) for bill in matched_bills.values()}
+        effective_occurrences = matching["occurrences"]
+        covered_bill_ids = {str(bill.get("id")) for bill in matching["matches"].values()}
         gross: dict[tuple[str, str], float] = defaultdict(float)
         expense_ids: dict[tuple[str, str], set[str]] = defaultdict(set)
         recurring_occurrence_ids: dict[tuple[str, str], set[str]] = defaultdict(set)
@@ -2383,7 +2475,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
         # Recorded reimbursements reduce only the participant-to-participant
         # balance. They never mutate ``expense.paid``.
         settled: dict[tuple[str, str], float] = defaultdict(float)
-        for item in self.settlements:
+        for item in matching["settlements"]:
             source = str(item.get("from_payer_id") or "")
             target = str(item.get("to_payer_id") or "")
             amount = float(item.get("amount", 0.0) or 0.0)
@@ -2551,6 +2643,12 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
     # Public snapshot / aggregations
     # ------------------------------------------------------------------
     def snapshot(self, forecast_months: int = 12, house_id: str | None = None) -> dict[str, Any]:
+        # Materialize due occurrences first, then match bills once for the whole snapshot.
+        self._sync_recurring_occurrences()
+        with self._matching_scope():
+            return self._build_snapshot(forecast_months, house_id)
+
+    def _build_snapshot(self, forecast_months: int = 12, house_id: str | None = None) -> dict[str, Any]:
         forecast_months = max(1, min(int(forecast_months), 24))
         if house_id is not None:
             selected = self._resolve_house_id(house_id)
@@ -2585,7 +2683,8 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             # Do not show global income as house-specific revenue.
             view.incomes = []
             view.income_rules = []
-            result = view.snapshot(forecast_months)
+            view._match_cache = None
+            result = view.snapshot(forecast_months)  # fresh, house-filtered matching
             result["house_id"] = selected
             result["account_balances"] = self.account_balances()
             # Accounts and their cash flows belong to the entire household.
@@ -3686,7 +3785,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             if target == creditor and oid == occurrence_id
         }
         linked_pairs: set[frozenset[str]] = set()
-        for settlement in self.settlements:
+        for settlement in self._matching()["settlements"]:
             if occurrence_id not in {
                 str(value)
                 for value in settlement.get("recurring_occurrence_ids", [])
@@ -3779,7 +3878,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             )
         occurrences = [
             self._public_recurring_occurrence(x)
-            for x in self.recurring_occurrences
+            for x in (self._matching()["occurrences"] if hasattr(self, "_matching") else self.recurring_occurrences)
             if x.get("recurring_id") == item.get("id")
         ]
         occurrences.sort(key=lambda x: str(x.get("due_date", "")), reverse=True)
@@ -3822,18 +3921,14 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
     def _expense_reimbursement_state(self, item: dict[str, Any]) -> dict[str, Any]:
         """Return the reimbursement state for one bill, independently from provider payment."""
         bill_id = str(item.get("id") or "")
-        if bill_id and any(
-            rule.get("match_provider_bills")
-            for rule in getattr(self, "recurring_expenses", [])
-        ):
-            effective, matches = self._effective_recurring_occurrences()
-            for occurrence in effective:
-                if str(occurrence.get("linked_bill_id") or "") == bill_id:
-                    state = dict(self._recurring_occurrence_reimbursement_state(occurrence))
-                    # Toggle and settle from the recurring occurrence, not twice.
-                    state["can_toggle"] = False
-                    state["linked_recurring_occurrence_id"] = str(occurrence.get("id") or "")
-                    return state
+        if bill_id and hasattr(self, "_matching") and getattr(self, "recurring_expenses", None):
+            occurrence = self._matching()["linked"].get(bill_id)
+            if occurrence is not None:
+                state = dict(self._recurring_occurrence_reimbursement_state(occurrence))
+                # Toggle and settle from the recurring occurrence, not twice.
+                state["can_toggle"] = False
+                state["linked_recurring_occurrence_id"] = str(occurrence.get("id") or "")
+                return state
         if item.get("scheduled_autopay_date") and not item.get("paid"):
             return {
                 "status": "none", "completed": 0, "total": 0,

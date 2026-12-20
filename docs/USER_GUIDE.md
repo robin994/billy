@@ -172,9 +172,17 @@ and the bill no longer creates a second obligation. Prepaid credit for the
 recurring expense therefore applies to the matched bill, and a price change is
 handled automatically. Each occurrence is matched with at most one bill (the
 oldest created); additional bills in the same month stay normal bills. Bills
-only match occurrences that already exist, so set the recurring start date and
-reimbursement tracking accordingly. Settle or mark reimbursements from the
-recurring occurrence; the bill shows the same status.
+only match occurrences that already exist (an occurrence is created on its due
+date), so set the recurring start date and reimbursement tracking accordingly.
+Settle or mark reimbursements from the recurring occurrence; the bill shows the
+same status and cannot be toggled on its own. If a bill was already settled or
+marked done before it was matched, that carries over to its occurrence, so
+nothing is paid twice and prepaid credit is not consumed again; unticking the
+occurrence clears the mark on both. Until a bill is matched it is a normal bill:
+prepaid credit does not apply to it yet.
+
+The setting only affects reimbursements. Forecasts and cash-flow totals are
+not changed by it.
 
 ### Default cost allocation by bill type
 
