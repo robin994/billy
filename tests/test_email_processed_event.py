@@ -141,6 +141,8 @@ class _Harness:
             },
             async_save=async_save,
         )
+        # Imported rows count as duplicates only while their bill exists.
+        manager.bill_manager = SimpleNamespace(expenses=[])
         manager.imap = _Imap()
         manager.engine = _Engine()
         manager.importer = SimpleNamespace(async_import=self._async_import)
@@ -153,6 +155,7 @@ class _Harness:
     async def _async_import(self, _candidate):
         if self.import_error:
             raise ValueError(self.import_error)
+        self.manager.bill_manager.expenses.append({"id": "expense-1"})
         return {"id": "expense-1"}
 
     async def _async_archive(self, _row, _expense):
