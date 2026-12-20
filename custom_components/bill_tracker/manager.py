@@ -899,10 +899,7 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
             if state["has_recorded_settlement"]:
                 raise billy_error("expense_settlement_linked")
             if state.get("linked_recurring_occurrence_id") or not state.get("can_toggle", True):
-                raise ValueError(
-                    "This bill is matched with a recurring expense; "
-                    "change its reimbursement from the recurring expense"
-                )
+                raise billy_error("expense_matched_recurring")
             item["reimbursement_manual_done"] = bool(done)
             item["reimbursement_manual_at"] = (
                 datetime.now().astimezone().isoformat(timespec="seconds") if done else None
@@ -1785,7 +1782,8 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
         fmt = str(file_format or "csv").lower()
         if fmt not in {"csv", "xlsx", "pdf"}:
             raise billy_error("export_format_unsupported")
-        public_rows = [self._public_expense(x) for x in self.expenses]
+        with self._matching_scope():
+            public_rows = [self._public_expense(x) for x in self.expenses]
         rows = filter_expenses(
             public_rows,
             from_month=from_month,
@@ -1828,7 +1826,8 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
         if fmt not in {"csv", "xlsx", "pdf"}:
             raise billy_error("export_format_unsupported")
 
-        rows = [self._public_recurring_expense(x) for x in self.recurring_expenses]
+        with self._matching_scope():
+            rows = [self._public_recurring_expense(x) for x in self.recurring_expenses]
         wanted_status = str(status or "all")
         wanted_kind = str(kind or "all")
         range_start = date.fromisoformat(from_date) if from_date else None
@@ -2017,11 +2016,15 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
     # ------------------------------------------------------------------
     @staticmethod
     def _bill_month_key(item: dict[str, Any]) -> str:
-        """Return the YYYY-MM a provider bill is matched against (payment, due, then cash month)."""
-        for field in ("payment_date", "due_date"):
-            text = str(item.get(field) or "").strip()
-            if len(text) >= 7 and text[4] == "-":
-                return text[:7]
+        """Return the YYYY-MM a provider bill is matched against.
+
+        The due month, or the cash month without a due date. The payment date is
+        deliberately ignored: it is written when the provider gets paid, which
+        would move an already settled bill to another occurrence.
+        """
+        due = str(item.get("due_date") or "").strip()
+        if len(due) >= 7 and due[4] == "-":
+            return due[:7]
         try:
             return f"{int(item['paid_year']):04d}-{int(item['paid_month']):02d}"
         except (KeyError, TypeError, ValueError):
@@ -3334,6 +3337,12 @@ class BillTrackerManager(IncomeMixin, AccountMixin):
         return results
 
     def summary(self) -> dict[str, Any]:
+        # Materialize due occurrences first, so the shared matching cannot go stale.
+        self._sync_recurring_occurrences()
+        with self._matching_scope():
+            return self._build_summary()
+
+    def _build_summary(self) -> dict[str, Any]:
         monthly = self.cashflow_monthly_totals()
         normalized = self.normalized_monthly_totals()
         today = date.today()

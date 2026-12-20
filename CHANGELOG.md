@@ -2,16 +2,31 @@
 
 ## Unreleased
 
+- Issue [#36](https://github.com/robin994/billy/issues/36): fire the
+  `bill_tracker_email_processed` event with the outcome of each processed IMAP
+  email, including approvals and rejections from the UI, so automations can mark
+  or move an email only after Billy has handled it. See the user guide for an
+  `imap.seen` example.
+- Fix **Retry** on a rejected import: it was reported as a duplicate of itself
+  and stayed rejected.
+- Issue [#37](https://github.com/robin994/billy/issues/37): deleting an imported
+  bill no longer blocks importing the same invoice again. Forward the email
+  again, or use **Import again** under *Imported bills you later deleted* on the
+  Bills page. A re-import always waits for review, even with automatic import
+  enabled, and the original email being delivered again stays ignored, so a
+  deleted bill never comes back on its own.
 - Optional **Match bills from the same provider** setting on recurring
   expenses. A real bill with the same provider (or, without one, the same
-  recurring-expense name) and the same month fulfils that month's occurrence, so
+  recurring-expense name) and the same due month (cash month for bills without a
+  due date) fulfils that month's occurrence, so
   reimbursements are calculated once, from the actual bill amount, payer and
   split, and prepaid credit applies to it. Off by default; unmatched bills and
   occurrences behave as before.
   Reimbursements recorded on a bill before it is matched follow it to its
   occurrence (no double payment, advance not consumed again), a "done" mark can
   be undone from the occurrence, the recurring dialog shows the matched data,
-  and matching is computed once per snapshot. Forecasts are unchanged.
+  and matching is computed once per snapshot, summary or export. Forecasts are
+  unchanged.
 
 ## 0.24.0
 

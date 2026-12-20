@@ -43,6 +43,7 @@ ERROR_MESSAGES: dict[str, str] = {
     "period_too_long": "The billing period is too long.",
     # Reimbursements / settlements
     "expense_no_reimbursement": "This bill does not involve reimbursements between users.",
+    "expense_matched_recurring": "This bill is matched with a recurring expense: manage its reimbursement from the recurring expense.",
     "expense_settlement_linked": "This bill is linked to a recorded settlement: manage it from the settlement history.",
     "recurring_in_settlements": "This recurring expense appears in the settlement history. Disable it instead of deleting it.",
     "recurring_no_reimbursement": "This recurring expense does not involve reimbursements between users.",

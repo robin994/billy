@@ -163,8 +163,8 @@ When enabled, a real bill is matched with one occurrence of that rule when:
 
 - the bill provider equals the recurring **Provider** (or, if that is empty,
   the recurring **Name**), ignoring case;
-- the bill month (payment date, otherwise due date) equals the occurrence due
-  month; and
+- the bill month (due date, otherwise the month the bill is filed under) equals
+  the occurrence due month; and
 - the houses are compatible.
 
 The matched occurrence then uses the **actual** bill amount, payer and split,
@@ -180,6 +180,10 @@ marked done before it was matched, that carries over to its occurrence, so
 nothing is paid twice and prepaid credit is not consumed again; unticking the
 occurrence clears the mark on both. Until a bill is matched it is a normal bill:
 prepaid credit does not apply to it yet.
+
+Paying the provider never moves a match. Editing the provider, due date, month
+or house, or turning the setting off, evaluates it again, while recorded
+reimbursements stay where they were recorded.
 
 The setting only affects reimbursements. Forecasts and cash-flow totals are
 not changed by it.
@@ -324,6 +328,52 @@ Billy does **not** store your mailbox password and does not create its own mail 
 Billy can use multiple IMAP integrations at the same time, which is useful when household bills arrive on different mailboxes.
 
 The parser source configuration stores only the selected Home Assistant IMAP entry IDs. Mail credentials continue to be managed by Home Assistant.
+
+### Importing a deleted bill again
+
+If you delete a bill that was imported from email, you can bring it back in two
+ways: forward the invoice email again to a monitored mailbox, or open **Bills →
+Imported bills you later deleted** and select **Import again** (the original
+email must still be in the folder watched by the IMAP integration). Either way the bill waits for your review,
+even if the parser imports automatically. The original email being delivered
+again, for example after a restart, stays ignored.
+
+## Automations on processed emails
+
+Billy fires the `bill_tracker_email_processed` event on the Home Assistant event bus when it has finished handling an IMAP message, so an automation can mark or file the email only after Billy is done with it.
+
+| Field | Content |
+| --- | --- |
+| `entry_id` | IMAP integration entry that received the message |
+| `uid` | IMAP UID of the message |
+| `sender`, `subject` | Message metadata |
+| `outcome` | `pending`, `imported`, `rejected`, `duplicate`, `ignored` or `error` |
+| `detail` | Human-readable explanation, in English |
+| `parser_id` | Parser involved; empty when none is known |
+| `at` | Time of the event |
+| `import_id` | Billy import queue entry, only when there is one |
+| `expense_id` | Imported bill, only when there is one |
+
+An automatic import fires a single `imported` event, after the PDF archive step when archiving is enabled. A candidate awaiting review fires `pending`, followed by a second event when you approve it (`imported`, or `error` if the import fails) or reject it (`rejected`).
+
+The event also fires for messages Billy does nothing with (`ignored`), so always filter on `outcome`. This example marks an email as read once its bill has been imported:
+
+```yaml
+alias: Billy - mark imported bill emails as read
+mode: queued
+triggers:
+  - trigger: event
+    event_type: bill_tracker_email_processed
+    event_data:
+      outcome: imported
+actions:
+  - action: imap.seen
+    data:
+      entry: "{{ trigger.event.data.entry_id }}"
+      uid: "{{ trigger.event.data.uid }}"
+```
+
+> **Warning — moving emails:** Billy fetches the message again by its UID when you approve a candidate (to archive the PDF) or retry a failed or rejected import. If `imap.move` has moved a message whose candidate is still `pending`, Billy can no longer retrieve the PDF from the email: the bill is still imported, but without its attachment. Use `imap.move` only on `imported` events, not on `pending`, `error`, `rejected` or `duplicate` ones (a duplicate can refer to a candidate still awaiting review).
 
 ## The community parser catalog
 

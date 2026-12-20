@@ -6,6 +6,8 @@ from the actual bill, and prepaid credit scoped to the rule applies to it.
 """
 from __future__ import annotations
 
+from datetime import timedelta
+
 import pytest
 
 from test_bill_placeholders import manager, run
@@ -239,4 +241,65 @@ def test_matching_is_computed_once_per_snapshot(manager, monkeypatch):
 
     monkeypatch.setattr(type(manager), "_recurring_bill_matches", counting)
     manager.snapshot()
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize("due_date", ["2026-10-28", None])
+def test_paying_the_provider_later_keeps_a_settled_bill_settled(manager, due_date):
+    alice, bob, occurrence, _bill = prepare(manager)
+    manager.recurring_occurrences.append(occurrence("10"))
+    split = [{"payer_id": alice, "percentage": 50}, {"payer_id": bob, "percentage": 50}]
+    created = run(manager.async_add(
+        year=2026, month=10, category_id="electricity", category_name=None,
+        amount=24, payer_id=alice, split=split, provider="StreamCo",
+        paid=False, due_date=due_date,
+    ))
+    run(manager.async_add_settlement(
+        from_payer_id=bob, to_payer_id=alice, amount=12,
+        line_items=[{"kind": "recurring", "id": "streaming@2026-10-01", "amount": 12}],
+    ))
+    assert manager.debts() == []
+
+    manager.clock.value += timedelta(days=25)  # the provider is paid in November
+    run(manager.async_set_paid(created["id"], True))
+
+    assert manager.expenses[0]["payment_date"].startswith("2026-11")
+    assert manager.debts() == []
+    assert manager.snapshot()["recurring_occurrences"][-1]["linked_bill_id"] == created["id"]
+
+
+def test_turning_matching_off_counts_bill_and_occurrence_separately_again(manager):
+    alice, bob, occurrence, bill = prepare(manager)
+    manager.recurring_occurrences.append(occurrence("10"))
+    created = bill("10")
+    run(manager.async_add_settlement(
+        from_payer_id=bob, to_payer_id=alice, amount=12,
+        line_items=[{"kind": "recurring", "id": "streaming@2026-10-01", "amount": 12}],
+    ))
+
+    manager.recurring_expenses[0]["match_provider_bills"] = False
+
+    debts = manager.debts()
+    assert debts[0]["expense_ids"] == [created["id"]]  # the settlement stays on the occurrence
+    assert debts[0]["amount"] == 12
+
+
+@pytest.mark.parametrize("read", ["summary", "export_data", "export_recurring_data"])
+def test_matching_is_computed_once_per_summary_and_export(manager, monkeypatch, read):
+    alice, bob, occurrence, bill = prepare(manager)
+    for month in ("10", "11", "12"):
+        manager.recurring_occurrences.append(occurrence(month))
+        bill(month)
+    calls = []
+    original = type(manager)._recurring_bill_matches
+
+    def counting(self):
+        calls.append(1)
+        return original(self)
+
+    monkeypatch.setattr(type(manager), "_recurring_bill_matches", counting)
+    if read == "summary":
+        manager.summary()
+    else:
+        getattr(manager, read)(file_format="csv")
     assert len(calls) == 1
