@@ -97,6 +97,15 @@ class BillImportCoordinator:
         # later due date. Prefer the parsed competence end, then the invoice
         # issue date. Payment/due dates are only fallbacks for parsers that do
         # not expose either billing reference.
+        # A long period that starts on/after the invoice date was paid in
+        # advance (annual domain or hosting renewal). Its end lies in the
+        # future, so grouping by period end would file today's payment under
+        # next year. Keep the period on the bill, but group by invoice date.
+        start = cls._iso_date(data.get("period_start"))
+        end = cls._iso_date(data.get("period_end"))
+        reference = cls._iso_date(data.get("issue_date")) or cls._iso_date(data.get("payment_date"))
+        if start and end and reference and start >= reference and (end - start).days >= 90:
+            return reference
         for key in ("period_end", "issue_date", "payment_date", "due_date"):
             parsed = cls._iso_date(data.get(key))
             if parsed:
