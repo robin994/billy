@@ -1,7 +1,7 @@
 """Convert parsed BillCandidate data into Billy expenses."""
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 import inspect
 
@@ -97,14 +97,20 @@ class BillImportCoordinator:
         # later due date. Prefer the parsed competence end, then the invoice
         # issue date. Payment/due dates are only fallbacks for parsers that do
         # not expose either billing reference.
-        # A long period that starts on/after the invoice date was paid in
+        # A long period that starts around the invoice date was paid in
         # advance (annual domain or hosting renewal). Its end lies in the
         # future, so grouping by period end would file today's payment under
         # next year. Keep the period on the bill, but group by invoice date.
+        # 100 days keeps every quarter (up to 92 days) on the period end; the
+        # 30-day tolerance covers invoices issued a few days after the start.
         start = cls._iso_date(data.get("period_start"))
         end = cls._iso_date(data.get("period_end"))
         reference = cls._iso_date(data.get("issue_date")) or cls._iso_date(data.get("payment_date"))
-        if start and end and reference and start >= reference and (end - start).days >= 90:
+        if (
+            start and end and reference
+            and (end - start).days >= 100
+            and start >= reference - timedelta(days=30)
+        ):
             return reference
         for key in ("period_end", "issue_date", "payment_date", "due_date"):
             parsed = cls._iso_date(data.get(key))

@@ -40,6 +40,28 @@ def test_anchor_uses_issue_date_for_prepaid_annual_period():
     assert anchor.isoformat() == "2026-11-01"
 
 
+def test_anchor_uses_issue_date_for_prepaid_renewal_invoiced_late():
+    anchor = BillImportCoordinator._anchor_date(
+        {
+            "period_start": "2026-11-08",
+            "period_end": "2027-11-08",
+            "issue_date": "2026-11-10",
+        }
+    )
+    assert anchor.isoformat() == "2026-11-10"
+
+
+def test_anchor_keeps_consecutive_prepaid_quarters_on_period_end():
+    first = BillImportCoordinator._anchor_date(
+        {"period_start": "2027-01-01", "period_end": "2027-03-31", "issue_date": "2026-12-28"}
+    )
+    second = BillImportCoordinator._anchor_date(
+        {"period_start": "2027-04-01", "period_end": "2027-06-30", "issue_date": "2027-03-28"}
+    )
+    assert first.isoformat() == "2027-03-31"
+    assert second.isoformat() == "2027-06-30"
+
+
 def test_anchor_keeps_period_end_for_short_period_after_issue_date():
     anchor = BillImportCoordinator._anchor_date(
         {

@@ -3422,7 +3422,26 @@ class BillyBills extends HTMLElement {
       const match = /^(\d{4})-(\d{2})-\d{2}$/.exec(String(value || ''))
       return match ? `${match[1]}-${match[2]}` : ''
     }
+    const toDate = (value) => {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''))
+      return match
+        ? Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+        : null
+    }
+    // Mirrors BillImportCoordinator._anchor_date: a long period that starts
+    // around the invoice date was paid in advance, so group by the invoice.
+    const start = toDate(data.period_start)
+    const end = toDate(data.period_end)
+    const reference = toDate(data.issue_date) ?? toDate(data.payment_date)
+    const day = 86400000
+    const prepaid =
+      start !== null &&
+      end !== null &&
+      reference !== null &&
+      (end - start) / day >= 100 &&
+      start >= reference - 30 * day
     const anchor =
+      (prepaid && (toMonth(data.issue_date) || toMonth(data.payment_date))) ||
       toMonth(data.period_end) ||
       toMonth(data.issue_date) ||
       toMonth(data.payment_date) ||
